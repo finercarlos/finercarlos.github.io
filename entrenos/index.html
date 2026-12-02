@@ -64,6 +64,21 @@ h3{font-size:17px;margin:0 0 4px;color:var(--acc2)}
 .rep .lab{min-width:58px;font-weight:800;font-size:18px}
 .rep .lab small{display:block;font-size:10px;color:var(--mut);font-weight:600;letter-spacing:.3px}
 .rep input.t{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 10px;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.glist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.grow-row{display:grid;grid-template-columns:30px 64px 1fr auto;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:12px;padding:12px 12px;font-variant-numeric:tabular-nums}
+.grow-row .gchk{width:26px;height:26px;border-radius:50%;border:2px solid var(--mut);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px}
+.grow-row .gser{font-size:13px;color:var(--mut);font-weight:700}
+.grow-row .greps{font-size:19px;font-weight:800}
+.grow-row .gkg{font-size:19px;font-weight:800;text-align:right}
+.grow-row small{font-size:11px;color:var(--mut);font-weight:600}
+.grow-row.done{background:rgba(47,210,122,.12);border-color:var(--ok)}
+.grow-row.done .gchk{background:var(--ok);border-color:var(--ok);color:#fff}
+.grow-row.done .greps,.grow-row.done .gkg{color:var(--ok);text-decoration:line-through}
+.grow-row.part .gchk{border-color:var(--ok)}
+.grow-row.skip{border-color:var(--bad);opacity:.8}
+.grow-row.skip .gchk{background:var(--bad);border-color:var(--bad);color:#fff}
+.grow-row.skip .greps{color:var(--bad);text-decoration:line-through}
+.grow-row.chg .gkg,.grow-row.chg .greps{color:var(--acc2)}
 .gset{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:10px;padding:10px 12px;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
 .gset small{display:block;font-size:10px;color:var(--mut);font-weight:600}
 .gset.done{background:rgba(47,210,122,.12);border-color:var(--ok);color:var(--ok);text-decoration:line-through}
@@ -137,8 +152,8 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-bottom:6px
 <div class="toast" id="toast"></div>
 <input type="file" id="importfile" accept="application/json,.json" hidden>
 <input type="file" id="photofile" accept="image/*" multiple hidden>
-<script src="parser.js?v=13"></script>
-<script src="gym-parser.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="parser.js?v=14"></script>
+<script src="gym-parser.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
