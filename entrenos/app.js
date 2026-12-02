@@ -1,7 +1,7 @@
 /* Entrenos — app de registro de entrenamientos (PWA, datos en el propio móvil) */
 (function () {
   'use strict';
-  const VERSION = '13';
+  const VERSION = '14';
   const LS_W = 'entrenos.workouts.v1', LS_D = 'entrenos.draft.v1', LS_RM = 'entrenos.rms.v1', LS_SET = 'entrenos.settings.v1', LS_CALC = 'entrenos.calc.v1';
   const SEED_EX = ['Clean and jerk', 'Arrancada', 'Cargada', 'Coso', 'Peso muerto', 'Sentadilla 90', 'Hip thrust', 'Press banca', 'Gemelos barra', 'Jalón', 'Remo sentado'];
   const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -494,7 +494,7 @@
 
   function renderGymForm() {
     const w = draft.workout;
-    $title.innerHTML = '🏋 ' + esc(w.group) + '<small>' + fmtDate(w.date) + (draft.editingId ? ' · editando' : '') + '</small>';
+    $title.innerHTML = '🏋 ' + esc(w.group.split(':')[0].trim()) + '<small>' + fmtDate(w.date) + (draft.editingId ? ' · editando' : '') + '</small>';
     $hdr.innerHTML = `<button class="hdrbtn" data-act="theme" data-v="${document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'}" aria-label="Cambiar tema">${document.documentElement.getAttribute('data-theme') === 'light' ? '🌙' : '☀️'}</button><button class="hdrbtn" data-act="toggle-edit">${S.edit ? 'Hecho' : 'Editar'}</button>`;
     const pr = progress(w);
     let h = `<div class="sumbar"><span>${pr.done}/${pr.tot}</span><div class="bar"><i style="width:${pr.tot ? pr.done / pr.tot * 100 : 0}%"></i></div>
@@ -517,21 +517,27 @@
             % propio <input class="field" style="width:64px;padding:6px" inputmode="decimal" data-act="glpct" data-i="${i}" value="${esc(l.pct == null ? '' : l.pct)}" placeholder="${esc(w.pct || '')}"></div>`;
         }
         if (l.detail) h += `<div class="parttxt clamp" data-act="expand">${esc(l.detail)}</div>`;
-        if (S.gEdit === i) h += `<div class="tiny" style="color:var(--acc2);margin-top:6px">Toca una serie para cambiar el peso o las repeticiones, o marcarla como no hecha.</div>`;
-        h += `<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">`;
-        l.sets.forEach((x, j) => {
-          const kg = x.value !== '' && x.value != null ? x.value : (tg != null ? fmtKg(tg) : '?');
-          const reps = x.repsDone != null ? x.repsDone : x.reps;
-          const chg = (x.value !== '' && x.value != null && (tg == null || num(x.value) !== tg)) || x.repsDone != null;
-          const st = x.status === 'locked' ? 'done' : x.status === 'skipped' ? 'skip' : '';
-          h += `<button class="gset ${st} ${chg ? 'chg' : ''}" data-act="gset" data-i="${i}" data-j="${j}">${x.status === 'locked' ? '✓ ' : ''}${x.status === 'skipped' ? esc(x.reps) + ' · no hecha' : (kg === '?' ? esc(reps) + ' reps' : esc(reps) + ' × ' + esc(kg) + ' kg')}${x.t != null ? '<small>serie ' + x.n + ' · tanda ' + (x.t + 1) + '</small>' : ''}</button>`;
+        if (S.gEdit === i) h += `<div class="tiny" style="color:var(--acc2);margin-top:6px">✏️ Toca una serie para cambiar el peso o las repeticiones, o marcarla como no hecha.</div>`;
+        const groups = []; l.sets.forEach((x, j) => { const g = groups.find(q => q.n === x.n); if (g) g.js.push(j); else groups.push({ n: x.n, js: [j] }); });
+        h += `<div class="glist">`;
+        groups.forEach(g => {
+          const xs = g.js.map(j => l.sets[j]);
+          const st = xs.every(x => x.status === 'locked') ? 'done' : xs.every(x => x.status === 'skipped') ? 'skip' : xs.some(x => x.status !== 'pending') ? 'part' : '';
+          const kgs = [...new Set(xs.map(x => x.value !== '' && x.value != null ? x.value : (tg != null ? fmtKg(tg) : '')))];
+          const reps = xs.map(x => x.repsDone != null ? x.repsDone : x.reps).join(' + ');
+          const chg = xs.some(x => (x.value !== '' && x.value != null && (tg == null || num(x.value) !== tg)) || x.repsDone != null);
+          h += `<button class="grow-row ${st} ${chg ? 'chg' : ''}" data-act="gset" data-i="${i}" data-j="${g.js[0]}">
+            <span class="gchk">${st === 'done' ? '✓' : st === 'skip' ? '✕' : ''}</span>
+            <span class="gser">Serie ${g.n}</span>
+            <span class="greps">${st === 'skip' ? 'No hecha' : esc(reps) + ' <small>reps</small>'}</span>
+            <span class="gkg">${st === 'skip' ? '' : kgs.filter(Boolean).length ? esc(kgs.filter(Boolean).join(' / ')) + ' <small>kg</small>' : ''}</span></button>`;
         });
         h += `</div>`;
         if (S.edit) h += `<button class="addrep" data-act="gadd" data-i="${i}">+ Añadir serie</button> &nbsp; <button class="addrep" data-act="gdel" data-i="${i}">− Quitar serie</button> &nbsp; <button class="addrep" style="color:var(--bad)" data-act="gdellift" data-i="${i}">Quitar ejercicio</button>`;
         h += `</div>`;
       });
       if (S.edit) h += `<button class="addrep" data-act="gaddlift">+ Añadir ejercicio de fuerza</button>`;
-      h += `<p class="tiny muted">Toca una serie para tacharla. Si hiciste otro peso u otras repeticiones, pulsa ✏️ en el ejercicio y luego la serie.</p></div>`;
+      h += `<p class="tiny muted">Toca una serie para tacharla (✓). Si hiciste otro peso u otras repeticiones, pulsa ✏️ en el ejercicio y luego la serie.</p></div>`;
     }
     if (w.applied.length) {
       h += `<div class="part"><h3>Ejercicios aplicados</h3>`;
@@ -586,19 +592,22 @@
       case 'gedit': S.gEdit = S.gEdit === i ? null : i; render(); return true;
       case 'gall': { const ss = w.lifts[i].sets; const all = ss.every(x => x.status !== 'pending'); ss.forEach(x => { if (all) { if (x.status === 'locked') x.status = 'pending'; } else if (x.status === 'pending') x.status = 'locked'; }); persistDraft(); render(); return true; }
       case 'gset': {
-        const l = w.lifts[i], x = l.sets[j];
+        const l = w.lifts[i], n = l.sets[j].n; const xs = l.sets.filter(x => x.n === n);
         if (S.gEdit === i) {
           const tg = liftTarget(w, l);
-          const cur = (x.value !== '' && x.value != null ? x.value : (tg != null ? fmtKg(tg) : '')) + ' x ' + (x.repsDone != null ? x.repsDone : x.reps);
-          const v = prompt('Serie ' + x.n + (x.t != null ? '.' + (x.t + 1) : '') + ' de ' + l.name + '. Escribe peso x repeticiones (ej. "55 x 8"), solo el peso ("55") o "no" si no la hiciste:', cur);
+          const kg0 = xs[0].value !== '' && xs[0].value != null ? xs[0].value : (tg != null ? fmtKg(tg) : '');
+          const cur = (kg0 ? kg0 + ' x ' : '') + xs.map(x => x.repsDone != null ? x.repsDone : x.reps).join('+');
+          const ex = xs.length > 1 ? '"45 x 8+5"' : '"55 x 8"';
+          const v = prompt('Serie ' + n + ' de ' + l.name + '. Escribe peso x repeticiones (ej. ' + ex + '), solo el peso ("55") o "no" si no la hiciste:', cur);
           if (v == null) return true;
-          if (/^\s*no/i.test(v)) { x.status = 'skipped'; }
+          if (/^\s*no/i.test(v)) xs.forEach(x => { x.status = 'skipped'; });
           else {
-            const m = v.replace(',', '.').match(/^\s*(\d+(?:\.\d+)?)\s*(?:kg)?\s*(?:[x×*]\s*(\d+))?/i);
+            const m = v.replace(/,/g, '.').match(/^\s*(\d+(?:\.\d+)?)\s*(?:kg)?\s*(?:[x×*]\s*(\d+(?:\s*\+\s*\d+)*))?/i);
             if (!m) { toast('No lo entiendo. Ej: 55 x 8'); return true; }
-            x.value = fmtKg(+m[1]); x.repsDone = m[2] && +m[2] !== +x.reps ? +m[2] : null; x.status = 'locked';
+            const rs = m[2] ? m[2].split('+').map(q => +q.trim()) : null;
+            xs.forEach((x, t) => { x.value = fmtKg(+m[1]); const rd = rs ? rs[Math.min(t, rs.length - 1)] : null; x.repsDone = rd != null && rd !== +x.reps ? rd : null; x.status = 'locked'; });
           }
-        } else x.status = x.status === 'pending' ? 'locked' : 'pending';
+        } else { const all = xs.every(x => x.status === 'locked'); xs.forEach(x => { x.status = all ? 'pending' : 'locked'; }); }
         persistDraft(); render(); return true;
       }
       case 'gskip': { const x = w.lifts[i].sets[j]; x.status = x.status === 'skipped' ? 'pending' : 'skipped'; persistDraft(); render(); return true; }
