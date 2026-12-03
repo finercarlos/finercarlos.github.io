@@ -30,7 +30,7 @@
   const svg = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.web}</svg>`;
 
   /* ───────────── Datos en la página ───────────── */
-  document.title = C.name ? `${C.name} · Contact card` : "Contact card";
+  if (C.name) document.title = C.name;
   $$("[data-bind]").forEach(el => { el.textContent = C[el.dataset.bind] || ""; });
   $("#year").textContent = new Date().getFullYear();
 
@@ -237,10 +237,37 @@
     setTimeout(() => { label.textContent = old; saveBtn.classList.remove("done"); }, 2200);
   });
 
+  /* ───────────── Compartir enlace ───────────── */
+  const shareBtn = $("[data-share]");
+  shareBtn.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    const data = { title: C.name || document.title, text: C.name || "", url: pageUrl };
+    if (navigator.share) {
+      try { await navigator.share(data); return; }
+      catch (err) { if (err && err.name === "AbortError") return; }
+    }
+    // sin menú de compartir (ordenador): copia el enlace
+    const label = $("span", shareBtn);
+    try {
+      await navigator.clipboard.writeText(pageUrl);
+      label.textContent = "Copied ✓";
+    } catch {
+      label.textContent = "Copy failed";
+    }
+    setTimeout(() => { label.textContent = "Share"; }, 2000);
+  });
+
+  /* ───────────── Sin conexión (service worker) ───────────── */
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => { /* sin caché offline */ });
+    });
+  }
+
   /* ───────────── Giro ───────────── */
   const flipper = $("#flipper");
   flipper.addEventListener("click", (e) => {
-    if (e.target.closest("a, [data-save], [data-layout]")) return;
+    if (e.target.closest("a, [data-save], [data-layout], [data-share]")) return;
     const flipped = flipper.classList.toggle("is-flipped");
     $(".front").setAttribute("aria-hidden", flipped);
     $(".back").setAttribute("aria-hidden", !flipped);

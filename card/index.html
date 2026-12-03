@@ -3,11 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Contact card</title>
-  <meta name="description" content="Carlos Caballero Panadero · Contact card">
+  <title>Carlos Caballero Panadero</title>
+  <meta name="description" content="Digital Marketing &amp; AI Content Specialist · Contact card of Carlos Caballero Panadero">
   <meta name="theme-color" content="#fbfbfd">
-  <meta property="og:title" content="Contact card">
-  <meta property="og:description" content="Scan or save my contact">
+  <link rel="canonical" href="https://finercarlos.github.io/card/">
+  <!-- vista previa al compartir el enlace (WhatsApp, LinkedIn, iMessage, correo) -->
+  <meta property="og:type" content="profile">
+  <meta property="og:site_name" content="Carlos Caballero Panadero">
+  <meta property="og:url" content="https://finercarlos.github.io/card/">
+  <meta property="og:title" content="Carlos Caballero Panadero">
+  <meta property="og:description" content="Digital Marketing &amp; AI Content Specialist · Save my contact">
+  <meta property="og:image" content="https://finercarlos.github.io/card/assets/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Contact card of Carlos Caballero Panadero">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Carlos Caballero Panadero">
+  <meta name="twitter:description" content="Digital Marketing &amp; AI Content Specialist · Save my contact">
+  <meta name="twitter:image" content="https://finercarlos.github.io/card/assets/og-image.jpg">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -16,9 +30,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -108,7 +120,13 @@
             <p class="qr-title">Scan me</p>
             <p class="qr-sub">to save my contact</p>
           </div>
-          <p class="qr-url" id="qr-url"></p>
+          <div class="qr-actions">
+            <p class="qr-url" id="qr-url"></p>
+            <button class="share-btn" type="button" data-share aria-label="Share link">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.8 7.6 12 3.5l4.2 4.1"/><path d="M8 10.5H6.5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H16"/></svg>
+              <span>Share</span>
+            </button>
+          </div>
         </section>
 
       </div>
@@ -139,7 +157,7 @@
   </svg>
 
   <script src="config.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="vendor/qrcode-generator-1.4.4.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

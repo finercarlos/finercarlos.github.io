@@ -1,3 +1,21 @@
+/* ───────────── Letra (Inter, alojada aquí; en Apple se usa SF Pro del sistema) ───────────── */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("assets/fonts/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("assets/fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
 /* ───────────── Base ───────────── */
 :root {
   --ink: #0d0d12;
@@ -672,9 +690,34 @@ a { -webkit-tap-highlight-color: transparent; }
   font-size: 14.5px;
   color: var(--ink-2);
 }
-.qr-url {
+.qr-actions {
   margin-top: 18px;
   max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform: translateZ(22px);
+}
+.share-btn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 31px;
+  padding: 0 13px 0 10px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  background: linear-gradient(180deg, #fff, #f1f2f6);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.95), 0 0 0 1.5px rgba(190,194,205,.45), 0 6px 14px -8px rgba(30,30,70,.35), inset 0 -1px 2px rgba(200,204,215,.45);
+  transition: transform .2s var(--ease-out);
+}
+.share-btn:active { transform: scale(.96); }
+.share-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.qr-url {
+  min-width: 0;
   padding: 7px 14px;
   border-radius: 999px;
   font-size: 12.5px;
@@ -685,7 +728,6 @@ a { -webkit-tap-highlight-color: transparent; }
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transform: translateZ(22px);
 }
 
 .filters { position: absolute; width: 0; height: 0; }
@@ -762,7 +804,8 @@ a { -webkit-tap-highlight-color: transparent; }
   .layout-h .qr-text  { grid-area: text; text-align: left; margin-top: 0; align-self: end; }
   .layout-h .qr-title { font-size: 30px; }
   .layout-h .qr-sub   { font-size: 15.5px; }
-  .layout-h .qr-url   { grid-area: url; justify-self: start; align-self: start; }
+  .layout-h .qr-actions { grid-area: url; justify-self: start; align-self: start; flex-wrap: wrap; }
+  .layout-h .qr-url     { flex: none; padding: 7px 12px; }
   .layout-h .banner-back {
     -webkit-mask-image: linear-gradient(100deg, #000 0%, transparent 65%);
             mask-image: linear-gradient(100deg, #000 0%, transparent 65%);
