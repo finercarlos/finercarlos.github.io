@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Entrenos">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#e8f6ff">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -229,6 +229,119 @@ h3{color:var(--h3)!important;font-size:18px!important;font-weight:700!important;
 
 .ico{width:1.1em;height:1.1em;vertical-align:-.18em;display:inline-block;flex:none}
 .hdrbtn .ico,.btn .ico,.chip .ico{margin-right:2px}
+
+/* ================= v16 · Océano ================= */
+/* ===== Liquid Glass+ : fondo fijo con orbes, cristal con borde especular ===== */
+body{background:transparent!important}
+html{background:var(--wall-solid)!important}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:var(--wall2)}
+body::after{content:"";position:fixed;inset:-10%;z-index:-1;background:var(--orbs);filter:blur(var(--orb-blur,40px));opacity:var(--orb-op,1);pointer-events:none}
+.card,.blk,.opt,.wo,.check,.grow-row,.stat div,.notes li,.btn:not(.pri),.hdrbtn,.hbtn,.chip:not(.on),.pill,.rpe button:not(.on),.ib,.field,textarea,.rep input.t,.datebox input,nav{
+  border:1px solid transparent!important;
+  background:linear-gradient(var(--g-fill),var(--g-fill)) padding-box,var(--g-edge) border-box!important;
+  backdrop-filter:blur(var(--g-blur,26px)) saturate(var(--g-sat,190%))!important;-webkit-backdrop-filter:blur(var(--g-blur,26px)) saturate(var(--g-sat,190%))!important}
+.card,.blk,.opt,.wo,.check{box-shadow:var(--g-shadow),inset 0 1px 1px var(--g-hi),inset 0 -1px 1px var(--g-lo),inset 0 0 24px var(--g-glow)!important;border-radius:26px!important}
+.grow-row,.stat div,.notes li{background:linear-gradient(var(--g-fill2),var(--g-fill2)) padding-box,var(--g-edge2) border-box!important;box-shadow:inset 0 1px 1px var(--g-hi)!important}
+.field,textarea,.rep input.t,.datebox input{background:linear-gradient(var(--g-input),var(--g-input)) padding-box,var(--g-edge2) border-box!important}
+.rep.locked input.t,.grow-row.done{background:linear-gradient(var(--ok-soft),var(--ok-soft)) padding-box,linear-gradient(135deg,rgba(48,209,88,.6),rgba(48,209,88,.1)) border-box!important}
+nav{box-shadow:var(--g-shadow-lg),inset 0 1px 1px var(--g-hi),inset 0 -1px 1px var(--g-lo)!important}
+nav button.on{background:var(--tab-on2)!important;color:var(--acc-t)!important;box-shadow:inset 0 1px 1px var(--g-hi),0 4px 14px var(--acc-glow)}
+header{background:var(--bar2)!important;border-bottom:1px solid transparent!important}
+body.scrolled header{border-image:var(--g-edge2) 1!important}
+.btn.pri,.chip.on,.rpe button.on,.hbtn.on{background:linear-gradient(180deg,rgba(255,255,255,.35) 0,rgba(255,255,255,0) 48%) padding-box,var(--acc-grad) padding-box,linear-gradient(135deg,rgba(255,255,255,.8),rgba(255,255,255,.15)) border-box!important;border:1px solid transparent!important;color:#fff!important;box-shadow:0 10px 28px var(--acc-glow),inset 0 1px 1px rgba(255,255,255,.6)!important;text-shadow:0 1px 1px rgba(0,40,120,.25)}
+.bar i{box-shadow:0 0 10px var(--acc-glow)}
+header h1 .ttl,h2{background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+header h1{color:var(--txt)}
+.ring svg circle:last-child{filter:drop-shadow(0 0 4px var(--acc-glow))}
+/* ===== Anti UI slop: contención y jerarquía ===== */
+/* 1. Nada de texto con degradado ni brillos decorativos: el color va en el fondo y en la acción principal */
+header h1 .ttl,h2{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--txt)!important}
+.bar i,.ring svg circle:last-child{box-shadow:none!important;filter:none!important}
+.btn.pri,.chip.on,.rpe button.on,.hbtn.on{text-shadow:none!important}
+.chip.on,.rpe button.on,.hbtn.on{box-shadow:inset 0 1px 1px rgba(255,255,255,.5)!important}
+nav button.on{box-shadow:inset 0 1px 1px var(--g-hi)!important}
+/* 2. Una sola escala de radios (12 · 16 · 24) y de espacios (4 · 8 · 12 · 16 · 24) */
+.card,.blk,.opt,.wo,.check{border-radius:24px!important;padding:16px!important;margin-bottom:12px!important}
+.grow-row,.btn,.field,textarea,.rep input.t,.stat div,.notes li{border-radius:16px!important}
+.ib,.rpe button{border-radius:12px!important}
+/* 3. Sin cajas dentro de cajas: lo anidado no lleva borde ni sombra */
+.blk .grow-row,.blk .notes li,.card .stat div{box-shadow:none!important}
+.blk .grow-row:not(.done){background:linear-gradient(var(--g-fill2),var(--g-fill2)) padding-box,linear-gradient(transparent,transparent) border-box!important}
+/* 4. Jerarquía tipográfica: títulos firmes, etiquetas en tipo frase, datos en cifras tabulares */
+.blkh{text-transform:none!important;letter-spacing:-.01em!important;font-size:15px!important;color:var(--txt)!important;font-weight:650!important}
+h3{font-size:20px!important;font-weight:720!important;letter-spacing:-.03em!important;margin-bottom:2px!important}
+.rep .lab{font-size:20px!important}
+.rep .lab small,.grow-row small{font-weight:500!important;letter-spacing:0!important}
+.pace{font-weight:500!important;opacity:.85}
+.pace.ok,.pace.bad{font-weight:600!important;opacity:1}
+.stat b,.greps,.gkg,.rep input.t,.ring .rt{font-variant-numeric:tabular-nums}
+.parttxt{font-size:14px!important;line-height:1.45!important}
+/* 5. Color con significado: azul = acción, verde = hecho, rojo = problema. Nada más compite */
+.pill.acc{background:linear-gradient(var(--acc-soft),var(--acc-soft)) padding-box,linear-gradient(transparent,transparent) border-box!important}
+.ib.skip,.ib.del{color:var(--mut)!important}
+.rep.skipped .ib.skip,.ib.on.skip{color:var(--bad)!important}
+.ib.lock{color:var(--mut)!important}
+.rep.locked .ib.lock{color:var(--ok)!important}
+/* Océano: fondo azul degradado a pantalla completa con orbes de luz */
+:root[data-theme=light]{--wall-solid:#cfe9ff;--wall2:linear-gradient(160deg,#e8f6ff 0%,#bfe3ff 40%,#8fc8ff 75%,#6aa9ff 100%);
+ --orbs:radial-gradient(35% 25% at 15% 10%,rgba(255,255,255,.95),transparent 70%),radial-gradient(30% 22% at 90% 35%,rgba(90,200,250,.75),transparent 70%),radial-gradient(40% 30% at 30% 85%,rgba(10,108,255,.45),transparent 70%);
+ --g-fill:rgba(255,255,255,.42);--g-fill2:rgba(255,255,255,.38);--g-input:rgba(255,255,255,.5);--g-edge:linear-gradient(145deg,rgba(255,255,255,.95),rgba(255,255,255,.25) 40%,rgba(255,255,255,.7));--g-edge2:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,255,255,.2));
+ --g-hi:rgba(255,255,255,.9);--g-lo:rgba(255,255,255,.3);--g-glow:rgba(255,255,255,.25);--g-shadow:0 10px 30px rgba(10,80,200,.14);--g-shadow-lg:0 16px 44px rgba(10,80,200,.28);
+ --bar2:rgba(255,255,255,.35);--tab-on2:rgba(255,255,255,.75);--title-grad:linear-gradient(90deg,#03306e,#0a6cff);--mut:#3d5878;--txt:#04182f}
+:root[data-theme=dark]{--wall-solid:#020a1c;--wall2:linear-gradient(165deg,#031634 0%,#04224f 45%,#020b1f 100%);
+ --orbs:radial-gradient(35% 25% at 10% 8%,rgba(90,200,250,.55),transparent 70%),radial-gradient(30% 25% at 95% 40%,rgba(10,108,255,.6),transparent 70%),radial-gradient(45% 30% at 30% 95%,rgba(80,60,255,.45),transparent 70%);
+ --g-fill:rgba(140,190,255,.08);--g-fill2:rgba(140,190,255,.07);--g-input:rgba(0,10,30,.35);--g-edge:linear-gradient(145deg,rgba(160,220,255,.55),rgba(160,220,255,.06) 45%,rgba(160,220,255,.3));--g-edge2:linear-gradient(145deg,rgba(160,220,255,.4),rgba(160,220,255,.05));
+ --g-hi:rgba(180,225,255,.35);--g-lo:rgba(180,225,255,.08);--g-glow:rgba(100,180,255,.06);--g-shadow:0 10px 32px rgba(0,0,0,.45);--g-shadow-lg:0 18px 50px rgba(0,0,0,.6);
+ --bar2:rgba(4,20,48,.45);--tab-on2:rgba(140,200,255,.18);--title-grad:linear-gradient(90deg,#ffffff,#8fdcff);--mut:#8fa7c8;--txt:#eef6ff}
+/* ===== v16: contraste, gráficos, modo competición, animaciones ===== */
+:root[data-theme=dark]{--mut:#a9bfde;--ph:#7d93b4}
+:root[data-theme=light]{--mut:#40597a;--ph:#6f86a6}
+nav button{color:var(--mut)!important}
+nav button.on{color:var(--acc-t)!important}
+/* gráficos */
+.chart{width:100%;height:auto;display:block;margin-top:8px;overflow:visible}
+.chart .gl{stroke:var(--hair);stroke-width:1}
+.chart .gl50{stroke-dasharray:4 4;stroke:var(--mut);opacity:.5}
+.chart .ax{fill:var(--mut);font-size:10px;font-variant-numeric:tabular-nums}
+.chart .lbl{fill:var(--txt);font-weight:700;font-size:11px}
+.chart .b-c{fill:var(--acc)}
+.chart .b-d{fill:var(--acc);opacity:.4}
+.chart .b-n{fill:var(--mut);opacity:.35}
+.chart .b-now{stroke:var(--txt);stroke-width:1.5}
+.chart .ln{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .dt{fill:var(--card);stroke:var(--acc);stroke-width:2}
+.chart .dt-last{fill:var(--acc)}
+.legend{display:flex;gap:14px;margin-top:6px;font-size:12px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--acc)}
+.legend i.b-d{opacity:.4}.legend i.b-n{background:var(--mut);opacity:.35}
+/* modo competición */
+.cm-hero{text-align:center;padding:22px 16px!important}
+.cm-ev{font-size:34px;font-weight:780;letter-spacing:-.04em;margin:4px 0}
+.cm-time{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.cm-time span{display:block;font-size:15px;color:var(--acc-t);font-weight:650;margin-top:2px}
+.tl{margin-top:10px}
+.tl-row{display:grid;grid-template-columns:48px 14px 1fr;align-items:center;gap:8px;padding:7px 0;font-size:15px}
+.tl-t{font-variant-numeric:tabular-nums;font-weight:650;color:var(--mut)}
+.tl-dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--mut)}
+.tl-row.past{opacity:.45}.tl-row.past .tl-x{text-decoration:line-through}
+.tl-row.now .tl-dot{background:var(--acc);border-color:var(--acc);box-shadow:0 0 0 4px var(--acc-soft)}
+.tl-row.now .tl-t,.tl-row.now .tl-x{color:var(--txt);font-weight:700}
+.grow-row.cl{grid-template-columns:30px 1fr!important}
+.grow-row.done.cl .greps{text-decoration:line-through;color:var(--mut)!important}
+.gchk .ico{width:15px;height:15px}
+/* animaciones */
+@keyframes pop{0%{transform:scale(.97)}45%{transform:scale(1.025)}100%{transform:scale(1)}}
+@keyframes chk{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.rep.pop,.grow-row.pop{animation:pop .42s cubic-bezier(.2,.9,.3,1.2)}
+.grow-row.pop .gchk,.rep.pop .ib.lock{animation:chk .4s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#app.enter{animation:enter .28s ease-out}
+.confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:100}
+.btn,.chip,.grow-row,.hbtn,nav button,.wo,.opt{transition:transform .12s ease}
+.btn:active,.chip:active,.grow-row:active,.hbtn:active,.wo:active,.opt:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body::before,body::after{display:none}}
+
 @media print{header,nav,.noprint,.toast{display:none!important}body{background:#fff;color:#000;padding:0}main{max-width:none;padding:0}.card{background:#fff;border:1px solid #bbb;break-inside:avoid;color:#000}.muted,.small.muted,.tiny.muted{color:#444!important}.stat div{background:#f2f2f2}}
 </style>
 </head>
@@ -244,8 +357,8 @@ h3{color:var(--h3)!important;font-size:18px!important;font-weight:700!important;
 <div class="toast" id="toast"></div>
 <input type="file" id="importfile" accept="application/json,.json" hidden>
 <input type="file" id="photofile" accept="image/*" multiple hidden>
-<script src="parser.js?v=15"></script>
-<script src="gym-parser.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="parser.js?v=16"></script>
+<script src="gym-parser.js?v=16"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
