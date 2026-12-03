@@ -125,7 +125,10 @@
   </div>
 
   <p class="hint" id="hint">Move your cursor · Click to flip</p>
-  <button class="motion-chip" id="motion-chip" type="button" hidden>Enable 3D effect</button>
+  <button class="toggle-3d" id="toggle-3d" type="button" aria-pressed="true" aria-label="3D effect" title="Turn off 3D effect">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 19.6 7.5v9L12 20.8 4.4 16.5v-9z"/><path d="M4.6 7.6 12 11.8l7.4-4.2M12 11.8v8.8"/></svg>
+    <span>3D</span>
+  </button>
 
   <!-- Filtro de refracción "liquid glass" (solo navegadores Chromium) -->
   <svg class="filters" aria-hidden="true" width="0" height="0">

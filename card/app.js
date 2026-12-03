@@ -267,7 +267,12 @@
   fitCard();
   addEventListener("resize", fitCard);
 
+  // efecto 3D: activado por defecto; el visitante lo puede apagar (se recuerda)
+  let on3d = true;
+  try { on3d = localStorage.getItem("card-3d") !== "off"; } catch { /* modo privado */ }
+
   function aim(nx, ny) {           // nx, ny en -1..1
+    if (!on3d) return;
     nx = clamp(nx, -1, 1); ny = clamp(ny, -1, 1);
     target.ry = nx * MAX;
     target.rx = -ny * MAX;
@@ -287,7 +292,9 @@
 
   function frame(t) {
     // sin interacción: flota suavemente, como respirando
-    if (t - lastInput > 2600 && !reduceMotion) {
+    if (!on3d) {
+      Object.assign(target, { rx: 0, ry: 0, mx: .5, my: .4, px: 0, py: 0 });
+    } else if (t - lastInput > 2600 && !reduceMotion) {
       const s = t / 1000;
       target.ry = Math.sin(s * .55) * 5;
       target.rx = Math.cos(s * .42) * 3.5;
@@ -338,10 +345,13 @@
   }
   setLayout(initialLayout(), false);
 
-  /* ───────────── Giroscopio (móvil) ───────────── */
+  /* ───────────── Giroscopio (móvil) + interruptor 3D ───────────── */
   const coarse = matchMedia("(pointer: coarse)").matches;
   const hint = $("#hint");
-  const chip = $("#motion-chip");
+  const toggle3d = $("#toggle-3d");
+  const D = window.DeviceOrientationEvent;
+  const needsPermission = !!(D && typeof D.requestPermission === "function");   // iOS
+  let gyro = false;
   let base = null;
 
   function onOrient(e) {
@@ -350,23 +360,50 @@
     aim(e.gamma / 22, (e.beta - base.b) / 22);
   }
 
-  if (coarse) {
-    hint.textContent = "Move your phone · Tap to flip";
-    const D = window.DeviceOrientationEvent;
-    if (D && typeof D.requestPermission === "function") {
-      chip.hidden = false;                                   // iOS pide permiso con un toque
-      hint.style.opacity = 0;
-      chip.addEventListener("click", async () => {
-        try {
-          if (await D.requestPermission() === "granted") {
-            window.addEventListener("deviceorientation", onOrient);
-          }
-        } catch { /* sin permiso: queda el flotado automático */ }
-        chip.hidden = true;
-        hint.style.opacity = 1;
-      });
-    } else if (D) {
+  function startGyro() {
+    if (gyro || !coarse || !D) return;
+    if (!needsPermission) {
       window.addEventListener("deviceorientation", onOrient);
+      gyro = true;
+      return;
+    }
+    // iOS solo deja pedir el permiso dentro de un toque del usuario
+    D.requestPermission().then((r) => {
+      if (r === "granted" && !gyro) {
+        window.addEventListener("deviceorientation", onOrient);
+        gyro = true;
+      }
+    }).catch(() => { /* sin permiso: queda el flotado automático */ });
+  }
+
+  function set3d(v, save) {
+    on3d = v;
+    toggle3d.setAttribute("aria-pressed", String(v));
+    toggle3d.title = v ? "Turn off 3D effect" : "Turn on 3D effect";
+    if (coarse) hint.textContent = v ? "Move your phone · Tap to flip" : "Tap to flip";
+    else hint.textContent = v ? "Move your cursor · Click to flip" : "Click to flip";
+    base = null;
+    if (save) { try { localStorage.setItem("card-3d", v ? "on" : "off"); } catch { /* modo privado */ } }
+  }
+  set3d(on3d, false);
+
+  toggle3d.addEventListener("click", (e) => {
+    e.stopPropagation();
+    set3d(!on3d, true);
+    if (on3d) startGyro();
+  });
+
+  if (coarse && D) {
+    if (needsPermission) {
+      // el primer toque en cualquier sitio activa el giroscopio
+      const first = (e) => {
+        if (e.target.closest && e.target.closest("#toggle-3d")) return;
+        document.removeEventListener("touchend", first, true);
+        if (on3d) startGyro();
+      };
+      document.addEventListener("touchend", first, true);
+    } else if (on3d) {
+      startGyro();
     }
   }
 
