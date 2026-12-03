@@ -1,0 +1,31 @@
+# Contact card
+
+Tarjeta de visita web con estilo liquid glass, efecto 3D con el cursor o con el giroscopio del móvil, QR en la cara trasera y botón para guardar el contacto (.vcf).
+
+## Editar tus datos
+
+Todo está en **`config.js`**: nombre, cargo, empresa, foto y contactos.
+
+- **Foto:** guárdala como `assets/foto.jpg`, cuadrada, de unos 600×600 px y menos de 200 KB. Se incluye en el contacto que se descarga.
+- **url:** la dirección pública de la tarjeta, que es la que abre el QR. Ejemplo: `https://finercarlos.github.io/card/`
+
+## Probar en local
+
+```bash
+python3 -m http.server 5178
+```
+
+Abre http://localhost:5178
+
+## Publicar
+
+La tarjeta vive en la carpeta `card/` del repositorio `finercarlos.github.io`. Todo lo que se sube a la rama `main` se publica solo en https://finercarlos.github.io/card/ en uno o dos minutos.
+
+## Archivos
+
+| Archivo      | Qué hace                                                  |
+|--------------|-----------------------------------------------------------|
+| `config.js`  | Tus datos                                                 |
+| `index.html` | Estructura de la página                                   |
+| `styles.css` | Cristal, cromados, fondo y puntos                         |
+| `app.js`     | Efecto 3D, giro, QR, vCard y refracción (Chrome)          |

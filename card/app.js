@@ -1,0 +1,413 @@
+(() => {
+  "use strict";
+
+  const C = window.CARD || {};
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const pageUrl = (C.url && C.url.trim()) || location.href.split("#")[0].split("?")[0];
+  const initials = (C.name || "")
+    .split(/\s+/).filter(Boolean).slice(0, 2)
+    .map(w => w[0]).join("").toUpperCase();
+
+  /* ───────────── Iconos ───────────── */
+  const ICONS = {
+    email: '<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="m4 7.5 8 5.5 8-5.5"/>',
+    phone: '<path d="M6.6 3.5h2.6l1.7 4.4-2.2 1.4a11 11 0 0 0 6 6l1.4-2.2 4.4 1.7v2.6a2.1 2.1 0 0 1-2.3 2.1A16.2 16.2 0 0 1 4.5 5.8a2.1 2.1 0 0 1 2.1-2.3z"/>',
+    whatsapp: '<path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 15.7-4.4z"/><path d="M9 8.8c.3 2.6 2.6 5 5.4 5.6"/>',
+    linkedin: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.2 10.5v6M8.2 7.6v.01M12 16.5v-3.6a2.2 2.2 0 0 1 4.4 0v3.6M12 10.5v6"/>',
+    instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><path d="M17.1 6.9v.01"/>',
+    web: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/>',
+    github: '<path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13"/>',
+    x: '<path d="M4.5 4.5 19.5 19.5M19.5 4.5 4.5 19.5"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    work: '<rect x="3.5" y="7" width="17" height="12.5" rx="3"/><path d="M9 7V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6V7M3.5 12.6h17"/>',
+    camera: '<path d="M4 8.6a2 2 0 0 1 2-2h1.8l1.4-2.1h5.6l1.4 2.1H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.6" r="3.4"/>',
+    study: '<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11.2v4.1c1.5 1.4 3.4 2.1 5.5 2.1s4-.7 5.5-2.1v-4.1M21.5 9v5"/>'
+  };
+  const svg = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.web}</svg>`;
+
+  /* ───────────── Datos en la página ───────────── */
+  document.title = C.name ? `${C.name} · Contact card` : "Contact card";
+  $$("[data-bind]").forEach(el => { el.textContent = C[el.dataset.bind] || ""; });
+  $("#year").textContent = new Date().getFullYear();
+
+  $$(".avatar-img").forEach(wrap => {
+    const img = $("img", wrap);
+    $(".initials", wrap).textContent = initials;
+    if (!C.photo) { img.remove(); return; }
+    img.alt = C.name || "";
+    img.onload = () => wrap.classList.add("has-photo");
+    img.onerror = () => img.remove();
+    img.src = C.photo;
+  });
+
+  const hrefFor = (c) => {
+    const v = String(c.value || "").trim();
+    switch (c.type) {
+      case "email": return "mailto:" + v;
+      case "phone": return "tel:" + v.replace(/[^\d+]/g, "");
+      case "whatsapp": return "https://wa.me/" + v.replace(/\D/g, "");
+      default: return /^https?:\/\//.test(v) ? v : "https://" + v;
+    }
+  };
+  const labelFor = (c) => c.label || String(c.value).replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+  // puestos y estudios
+  const rolesEl = $("#roles");
+  (C.roles || []).forEach(r => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="ic">${svg(r.icon)}</span><div><p class="role-title"></p><p class="role-org"></p></div>`;
+    $(".role-title", li).textContent = r.title || "";
+    const org = $(".role-org", li);
+    (r.orgs || []).forEach((o, i) => {
+      if (i) org.insertAdjacentHTML("beforeend", ' <span class="plus">+</span> ');
+      const el = document.createElement(o.url ? "a" : "span");
+      el.textContent = o.name;
+      if (o.url) { el.href = o.url; el.target = "_blank"; el.rel = "noopener"; }
+      org.appendChild(el);
+    });
+    rolesEl.appendChild(li);
+  });
+  if (!rolesEl.children.length) rolesEl.remove();
+
+  // botones de contacto
+  const list = $("#contacts");
+  const contacts = C.contacts || [];
+  list.style.setProperty("--n", Math.min(contacts.length, 4) || 1);
+  contacts.forEach(c => {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = hrefFor(c);
+    if (/^https?:/.test(a.href)) { a.target = "_blank"; a.rel = "noopener"; }
+    a.title = labelFor(c);
+    a.setAttribute("aria-label", `${c.short || c.type}: ${labelFor(c)}`);
+    a.innerHTML = `${svg(c.type)}<span></span>`;
+    $("span", a).textContent = c.short || labelFor(c);
+    li.appendChild(a);
+    list.appendChild(li);
+  });
+
+  // WhatsApp
+  const wa = $("#wa");
+  if (C.whatsapp) {
+    wa.href = "https://wa.me/" + String(C.whatsapp).replace(/\D/g, "") +
+      (C.whatsappText ? "?text=" + encodeURIComponent(C.whatsappText) : "");
+  } else {
+    wa.hidden = true;
+  }
+
+  $("#qr-url").textContent = pageUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
+
+  /* ───────────── QR ───────────── */
+  function renderQR() {
+    const el = $("#qr");
+    if (typeof window.qrcode !== "function") {
+      el.innerHTML = '<p class="qr-error">The QR code could not load.<br>Check your connection.</p>';
+      $(".qr-logo").classList.add("hidden");
+      return;
+    }
+    const qr = window.qrcode(0, "H");
+    qr.addData(pageUrl);
+    qr.make();
+    const n = qr.getModuleCount();
+
+    const finders = [[0, 0], [n - 7, 0], [0, n - 7]];
+    const inFinder = (r, c) => finders.some(([x, y]) => c >= x && c < x + 7 && r >= y && r < y + 7);
+
+    // hueco central para la foto (solo si el QR es pequeño y no pisa patrones de alineación centrales)
+    const withLogo = n < 45;
+    const hole = withLogo ? Math.ceil(n * 0.25) | 1 : 0;
+    const h0 = Math.floor((n - hole) / 2);
+    const inHole = (r, c) => withLogo && r >= h0 && r < h0 + hole && c >= h0 && c < h0 + hole;
+    if (!withLogo) $(".qr-logo").classList.add("hidden");
+
+    let mods = "";
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (!qr.isDark(r, c) || inFinder(r, c) || inHole(r, c)) continue;
+        mods += `<rect x="${c + .07}" y="${r + .07}" width=".86" height=".86" rx=".32"/>`;
+      }
+    }
+    const eyes = finders.map(([x, y]) =>
+      `<rect x="${x + .5}" y="${y + .5}" width="6" height="6" rx="2" fill="none" stroke="url(#qrInk)" stroke-width="1"/>` +
+      `<rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx=".95" fill="url(#qrInk)"/>`
+    ).join("");
+
+    el.innerHTML =
+      `<svg viewBox="0 0 ${n} ${n}" shape-rendering="geometricPrecision" role="img" aria-label="QR code to ${pageUrl}">
+        <defs>
+          <linearGradient id="qrInk" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#2a2a33"/><stop offset=".5" stop-color="#0d0d12"/><stop offset="1" stop-color="#34343f"/>
+          </linearGradient>
+        </defs>
+        <g fill="#111116">${mods}</g>${eyes}
+      </svg>`;
+  }
+  renderQR();
+
+  /* ───────────── vCard ───────────── */
+  const esc = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/([,;])/g, "\\$1");
+  const fold = (line) => line.length <= 74 ? line : line.match(/.{1,74}/g).join("\r\n ");
+
+  async function photoLine() {
+    if (!C.photo) return null;
+    try {
+      const res = await fetch(C.photo);
+      if (!res.ok) return null;
+      const blob = await res.blob();
+      const type = /png/i.test(blob.type) ? "PNG" : "JPEG";
+      const b64 = await new Promise((ok, ko) => {
+        const fr = new FileReader();
+        fr.onload = () => ok(String(fr.result).split(",")[1]);
+        fr.onerror = ko;
+        fr.readAsDataURL(blob);
+      });
+      return fold(`PHOTO;ENCODING=b;TYPE=${type}:${b64}`);
+    } catch { return null; }
+  }
+
+  async function buildVCard() {
+    const L = [
+      "BEGIN:VCARD",
+      "VERSION:3.0",
+      `N:${esc(C.lastName)};${esc(C.firstName || C.name)};;;`,
+      `FN:${esc(C.name)}`
+    ];
+    const roles = C.roles || [];
+    if (roles[0]) {
+      L.push(`TITLE:${esc(roles[0].title)}`);
+      if (roles[0].orgs && roles[0].orgs[0]) L.push(`ORG:${esc(roles[0].orgs[0].name)}`);
+    }
+    (C.contacts || []).forEach(c => {
+      const v = String(c.value || "").trim();
+      if (!v) return;
+      if (c.type === "email") L.push(`EMAIL;TYPE=INTERNET:${v}`);
+      else if (c.type === "phone") L.push(`TEL;TYPE=CELL:${v}`);
+      else if (c.type === "whatsapp") L.push(`X-SOCIALPROFILE;TYPE=whatsapp:${hrefFor(c)}`);
+      else if (c.type === "web") L.push(`URL:${hrefFor(c)}`);
+      else L.push(`X-SOCIALPROFILE;TYPE=${c.type}:${hrefFor(c)}`);
+    });
+    const note = roles.map(r => `${r.title} — ${(r.orgs || []).map(o => o.name).join(" + ")}`);
+    if (/^https?:/.test(pageUrl)) note.push("Card: " + pageUrl);
+    if (note.length) L.push(fold(`NOTE:${esc(note.join("\n"))}`));
+    const p = await photoLine();
+    if (p) L.push(p);
+    L.push("END:VCARD");
+    return L.join("\r\n") + "\r\n";
+  }
+
+  const saveBtn = $("[data-save]");
+  saveBtn.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    const text = await buildVCard();
+    const blob = new Blob([text], { type: "text/vcard;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = (C.name || "contact").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase() + ".vcf";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+    const label = $("span", saveBtn);
+    const old = label.textContent;
+    saveBtn.classList.add("done");
+    label.textContent = "Saved ✓";
+    setTimeout(() => { label.textContent = old; saveBtn.classList.remove("done"); }, 2200);
+  });
+
+  /* ───────────── Giro ───────────── */
+  const flipper = $("#flipper");
+  flipper.addEventListener("click", (e) => {
+    if (e.target.closest("a, [data-save], [data-layout]")) return;
+    const flipped = flipper.classList.toggle("is-flipped");
+    $(".front").setAttribute("aria-hidden", flipped);
+    $(".back").setAttribute("aria-hidden", !flipped);
+  });
+  $(".back").setAttribute("aria-hidden", "true");
+
+  /* ───────────── Inclinación 3D + paralaje ───────────── */
+  const root = document.documentElement;
+  const tilt = $("#tilt");
+  const MAX = reduceMotion ? 5 : 13;
+  const target = { rx: 0, ry: 0, mx: .5, my: .4, px: 0, py: 0 };
+  const cur = { ...target };
+  let lastInput = 0;
+  let fit = 1;
+
+  // en pantallas bajas la tarjeta se escala para caber entera
+  function fitCard() {
+    const h = $(".front").offsetHeight || 560;
+    const w = $(".front").offsetWidth || 340;
+    fit = Math.min(1, (innerHeight - 120) / h, (innerWidth - 32) / w);
+    fit = Math.max(fit, .6);
+    root.style.setProperty("--floor-y", (h * fit / 2 - 28) + "px");
+  }
+  fitCard();
+  addEventListener("resize", fitCard);
+
+  function aim(nx, ny) {           // nx, ny en -1..1
+    nx = clamp(nx, -1, 1); ny = clamp(ny, -1, 1);
+    target.ry = nx * MAX;
+    target.rx = -ny * MAX;
+    target.px = nx;
+    target.py = ny;
+    target.mx = (nx + 1) / 2;
+    target.my = (ny + 1) / 2;
+    lastInput = performance.now();
+  }
+
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    aim(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1);
+  }, { passive: true });
+
+  document.addEventListener("mouseleave", () => { lastInput = 0; });
+
+  function frame(t) {
+    // sin interacción: flota suavemente, como respirando
+    if (t - lastInput > 2600 && !reduceMotion) {
+      const s = t / 1000;
+      target.ry = Math.sin(s * .55) * 5;
+      target.rx = Math.cos(s * .42) * 3.5;
+      target.px = Math.sin(s * .55) * .35;
+      target.py = Math.cos(s * .42) * -.25;
+      target.mx = .5 + Math.sin(s * .55) * .25;
+      target.my = .4 + Math.cos(s * .42) * .15;
+    }
+    const k = .075;
+    for (const key in target) cur[key] += (target[key] - cur[key]) * k;
+
+    tilt.style.transform = `scale(${fit.toFixed(4)}) rotateX(${cur.rx.toFixed(3)}deg) rotateY(${cur.ry.toFixed(3)}deg)`;
+    root.style.setProperty("--mx", cur.mx.toFixed(4));
+    root.style.setProperty("--my", cur.my.toFixed(4));
+    root.style.setProperty("--px", cur.px.toFixed(4));
+    root.style.setProperty("--py", cur.py.toFixed(4));
+    root.style.setProperty("--ang", (cur.mx * 220 + cur.my * 90).toFixed(2));
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ───────────── Vertical / horizontal ───────────── */
+  const layoutBtns = $$("[data-layout]");
+  function setLayout(l, save) {
+    root.classList.toggle("layout-h", l === "h");
+    layoutBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.layout === l)));
+    if (save) {
+      try { localStorage.setItem("card-layout", l); } catch { /* modo privado */ }
+      const u = new URL(location.href);
+      u.searchParams.delete("layout");
+      history.replaceState(null, "", u);
+    }
+    fitCard();
+    if (root.classList.contains("refract")) buildLiquidMap();
+  }
+  layoutBtns.forEach(b => b.addEventListener("click", () => setLayout(b.dataset.layout, true)));
+
+  // orden: ?layout=horizontal|vertical  →  lo que eligió el visitante  →  según pantalla
+  // (en pantallas de menos de 760 px siempre se ve la vertical, lo fija el CSS)
+  function initialLayout() {
+    const q = new URLSearchParams(location.search).get("layout");
+    if (q === "horizontal") return "h";
+    if (q === "vertical") return "v";
+    let saved = null;
+    try { saved = localStorage.getItem("card-layout"); } catch { /* modo privado */ }
+    if (saved === "h" || saved === "v") return saved;
+    return matchMedia("(min-width: 760px)").matches ? "h" : "v";
+  }
+  setLayout(initialLayout(), false);
+
+  /* ───────────── Giroscopio (móvil) ───────────── */
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  const hint = $("#hint");
+  const chip = $("#motion-chip");
+  let base = null;
+
+  function onOrient(e) {
+    if (e.gamma == null || e.beta == null) return;
+    if (!base) base = { b: clamp(e.beta, 20, 70) };       // postura inicial = centro
+    aim(e.gamma / 22, (e.beta - base.b) / 22);
+  }
+
+  if (coarse) {
+    hint.textContent = "Move your phone · Tap to flip";
+    const D = window.DeviceOrientationEvent;
+    if (D && typeof D.requestPermission === "function") {
+      chip.hidden = false;                                   // iOS pide permiso con un toque
+      hint.style.opacity = 0;
+      chip.addEventListener("click", async () => {
+        try {
+          if (await D.requestPermission() === "granted") {
+            window.addEventListener("deviceorientation", onOrient);
+          }
+        } catch { /* sin permiso: queda el flotado automático */ }
+        chip.hidden = true;
+        hint.style.opacity = 1;
+      });
+    } else if (D) {
+      window.addEventListener("deviceorientation", onOrient);
+    }
+  }
+
+  /* ───────────── Refracción liquid glass (Chromium) ───────────── */
+  const isChromium = !!(navigator.userAgentData && navigator.userAgentData.brands
+    && navigator.userAgentData.brands.some(b => /Chromium|Google Chrome|Microsoft Edge/.test(b.brand)));
+
+  function buildLiquidMap() {
+    const glass = $(".front .glass");
+    const w = Math.round(glass.offsetWidth), h = Math.round(glass.offsetHeight);
+    if (!w || !h) return;
+    const R = parseFloat(getComputedStyle(glass).borderTopLeftRadius) || 34;
+    const EDGE = 30;
+    const cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    const ctx = cv.getContext("2d");
+    const img = ctx.createImageData(w, h);
+
+    // distancia con signo a un rectángulo redondeado (negativa dentro)
+    const sd = (x, y) => {
+      const qx = Math.abs(x - w / 2) - (w / 2 - R);
+      const qy = Math.abs(y - h / 2) - (h / 2 - R);
+      return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - R;
+    };
+
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const px = x + .5, py = y + .5;
+        const d = -sd(px, py);
+        let dx = 0, dy = 0;
+        if (d > 0 && d < EDGE) {
+          const nx = sd(px + 1, py) - sd(px - 1, py);
+          const ny = sd(px, py + 1) - sd(px, py - 1);
+          const len = Math.hypot(nx, ny) || 1;
+          const k = Math.pow(1 - d / EDGE, 2.2);
+          dx = -(nx / len) * k;
+          dy = -(ny / len) * k;
+        }
+        const i = (y * w + x) * 4;
+        img.data[i] = 128 + dx * 127;
+        img.data[i + 1] = 128 + dy * 127;
+        img.data[i + 2] = 128;
+        img.data[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    const map = $("#liquid-map");
+    map.setAttribute("href", cv.toDataURL());
+    map.setAttribute("width", w);
+    map.setAttribute("height", h);
+    root.classList.add("refract");
+  }
+
+  if (isChromium && !reduceMotion) {
+    const run = () => requestAnimationFrame(buildLiquidMap);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(run); else run();
+    let to;
+    addEventListener("resize", () => { clearTimeout(to); to = setTimeout(buildLiquidMap, 200); });
+  }
+})();
