@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>Entrenos</title>
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Entrenos">
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -137,6 +138,97 @@ h3{font-size:17px;margin:0 0 4px;color:var(--acc2)}
 .bar{flex:1;height:6px;background:var(--card2);border-radius:4px;overflow:hidden}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--ok));width:0}
 details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-bottom:6px}
+/* ================= Diseño v15 · Liquid Glass "Mono" + acento azul cielo ================= */
+@font-face{font-family:"InterV";src:url(fonts/inter-var.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root[data-theme=light]{color-scheme:light;
+ --wall-solid:#f2f2f7;--wall:radial-gradient(80% 50% at 100% 0%,rgba(90,200,250,.10) 0,transparent 70%),linear-gradient(180deg,#f7f7fa 0,#eeeef3 100%);
+ --glass:rgba(255,255,255,.78);--glass2:rgba(118,118,128,.08);--bar:rgba(249,249,251,.72);--hair:rgba(60,60,67,.12);--hi:rgba(255,255,255,.95);
+ --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);--shadow-lg:0 10px 34px rgba(0,0,0,.14);
+ --input:rgba(118,118,128,.09);--inset:transparent;--track:rgba(118,118,128,.16);--tab-on:rgba(118,118,128,.13);
+ --bg:#f2f2f7;--card:#fff;--card2:rgba(118,118,128,.08);--line:rgba(60,60,67,.12);--txt:#0a0a0c;--mut:#6c6c72;
+ --acc:#0a84ff;--acc-t:#0071e3;--acc2:#0a84ff;--ok:#1f9d55;--bad:#e5322d;--info:#0a84ff;--h3:#0a0a0c;
+ --acc-grad:linear-gradient(135deg,#5ac8fa 0%,#1e90ff 55%,#0a6cff 100%);--acc-glow:rgba(30,144,255,.28);--acc-soft:rgba(10,132,255,.10);--ok-soft:rgba(31,157,85,.10);--bad-soft:rgba(229,50,45,.08);
+ --ph:#a1a1a7;--hdr:transparent;--nav:transparent;--dash:rgba(60,60,67,.2);--toast:#fff}
+:root[data-theme=dark]{color-scheme:dark;
+ --wall-solid:#000;--wall:radial-gradient(80% 50% at 100% 0%,rgba(90,200,250,.10) 0,transparent 70%),linear-gradient(180deg,#0b0b0d 0,#000 100%);
+ --glass:rgba(28,28,30,.72);--glass2:rgba(118,118,128,.16);--bar:rgba(22,22,24,.68);--hair:rgba(255,255,255,.09);--hi:rgba(255,255,255,.07);
+ --shadow:0 8px 24px rgba(0,0,0,.4);--shadow-lg:0 12px 40px rgba(0,0,0,.65);
+ --input:rgba(118,118,128,.2);--inset:transparent;--track:rgba(118,118,128,.3);--tab-on:rgba(118,118,128,.26);
+ --bg:#000;--card:#1c1c1e;--card2:rgba(118,118,128,.16);--line:rgba(255,255,255,.08);--txt:#f5f5f7;--mut:#98989f;
+ --acc:#64d2ff;--acc-t:#64d2ff;--acc2:#64d2ff;--ok:#30d158;--bad:#ff453a;--info:#64d2ff;--h3:#f5f5f7;
+ --acc-grad:linear-gradient(135deg,#7fdcff 0%,#3aa8ff 55%,#0a84ff 100%);--acc-glow:rgba(58,168,255,.35);--acc-soft:rgba(100,210,255,.14);--ok-soft:rgba(48,209,88,.14);--bad-soft:rgba(255,69,58,.12);
+ --ph:#636366;--dash:rgba(255,255,255,.15);--toast:#2c2c2e}
+html{background:var(--wall-solid)}
+html,body,button,input,select,textarea{font-family:"InterV",-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;font-feature-settings:"cv11","ss01","ss03","tnum";-webkit-font-smoothing:antialiased}
+body{background:var(--wall)!important;background-attachment:fixed!important;letter-spacing:-.011em;padding-bottom:calc(104px + var(--safe-b))!important}
+/* cabecera: título grande que se compacta al hacer scroll */
+header{background:var(--bar)!important;backdrop-filter:blur(28px) saturate(180%)!important;-webkit-backdrop-filter:blur(28px) saturate(180%)!important;border-bottom:.5px solid transparent!important;padding:12px 18px 12px!important;align-items:center!important;transition:border-color .25s,padding .25s}
+body.scrolled header{border-bottom-color:var(--hair)!important;padding:8px 18px 8px!important}
+header h1{font-size:30px!important;line-height:1.1;font-weight:760!important;letter-spacing:-.035em;min-width:0;transition:font-size .25s}
+header h1 .ttl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.scrolled header h1{font-size:20px!important}
+header h1 small{font-size:13px!important;font-weight:500!important;letter-spacing:-.005em;margin-top:3px;color:var(--mut);transition:opacity .2s,height .2s}
+body.scrolled header h1 small{font-size:12px!important;margin-top:1px}
+#hdr{display:flex;align-items:center;gap:8px;flex:none}
+.hdrbtn{background:var(--glass2)!important;border:.5px solid var(--hair)!important;border-radius:999px!important;padding:8px 14px!important;font-size:14px!important;font-weight:600!important;color:var(--acc-t)!important;box-shadow:inset 0 1px 0 var(--hi)}
+.hbtn{width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--glass2);border:.5px solid var(--hair);box-shadow:inset 0 1px 0 var(--hi);color:var(--txt);padding:0}
+.hbtn svg{width:19px;height:19px}
+.hbtn.on{background:var(--acc-grad);color:#fff;border-color:transparent}
+.ring{position:relative;width:44px;height:44px;flex:none}
+.ring svg{width:44px;height:44px;transform:rotate(-90deg)}
+.ring .rt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.datepick{position:relative;display:inline-flex;align-items:center;gap:4px;color:var(--acc-t)!important;font-weight:600!important}
+.datepick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
+.hmeta{display:inline-flex;gap:6px;align-items:center}
+.hmeta .dotsep{color:var(--mut)}
+.sumbar{display:none!important}
+main{padding:16px 16px!important}
+/* barra de pestañas flotante tipo cápsula */
+nav{left:14px!important;right:14px!important;bottom:calc(12px + var(--safe-b))!important;border-radius:30px!important;background:var(--bar)!important;backdrop-filter:blur(30px) saturate(190%)!important;-webkit-backdrop-filter:blur(30px) saturate(190%)!important;border:.5px solid var(--hair)!important;box-shadow:var(--shadow-lg),inset 0 1px 0 var(--hi)!important;padding:5px!important}
+nav button{border-radius:25px;padding:8px 0 8px!important;font-size:11px!important;font-weight:600!important;letter-spacing:-.01em;transition:background .2s,color .2s}
+nav button.on{background:var(--tab-on)!important;color:var(--acc-t)!important}
+nav button svg{width:23px!important;height:23px!important}
+/* superficies de cristal */
+.card,.blk,.opt,.wo,.check{background:var(--glass)!important;backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:.5px solid var(--hair)!important;box-shadow:var(--shadow),inset 0 1px 0 var(--hi)!important;border-radius:22px!important}
+.blk{padding:14px!important}
+.bar{background:var(--track)!important;height:6px!important;border-radius:999px!important}
+.bar i{background:var(--acc-grad)!important;border-radius:999px}
+.btn{border-radius:16px!important;background:var(--glass)!important;border:.5px solid var(--hair)!important;box-shadow:inset 0 1px 0 var(--hi);font-weight:650!important;letter-spacing:-.01em;color:var(--txt)!important}
+.btn.pri{background:var(--acc-grad)!important;color:#fff!important;border:0!important;box-shadow:0 10px 24px var(--acc-glow),inset 0 1px 0 rgba(255,255,255,.4)!important}
+.chip,.pill{border-radius:999px!important;background:var(--glass2)!important;border:.5px solid var(--hair)!important;color:var(--txt)!important;font-weight:600!important}
+.chip.on{background:var(--acc-grad)!important;color:#fff!important;border-color:transparent!important}
+.pill.acc{background:var(--acc-soft)!important;color:var(--acc-t)!important;border-color:transparent!important}
+.pill.ok{background:var(--ok-soft)!important;color:var(--ok)!important;border-color:transparent!important}
+.rep input.t,.field,textarea,.datebox input{background:var(--input)!important;border:.5px solid transparent!important;border-radius:14px!important;color:var(--txt)!important}
+.rep input.t:focus,.field:focus,textarea:focus{outline:none;border-color:var(--acc)!important;box-shadow:0 0 0 4px var(--acc-soft)}
+.rep .lab{font-weight:760!important;letter-spacing:-.03em}
+.rep.locked input.t{background:var(--ok-soft)!important;color:var(--ok)!important}
+.rep.skipped input.t{background:var(--bad-soft)!important}
+.ib{border-radius:14px!important;background:var(--glass2)!important;border:.5px solid var(--hair)!important;box-shadow:inset 0 1px 0 var(--hi)}
+.addrep{color:var(--acc-t)!important}
+.grow-row{background:var(--glass2)!important;border:.5px solid transparent!important;border-radius:18px!important}
+.grow-row.done{background:var(--ok-soft)!important}
+.grow-row.chg .gkg,.grow-row.chg .greps{color:var(--acc-t)!important}
+.grow-row .gchk{border-width:1.5px!important}
+.stat div{background:var(--glass2)!important;border-radius:18px!important}
+.stat b{font-weight:760;letter-spacing:-.03em}
+.notes li{background:var(--glass2)!important;border-radius:14px!important;border-left:0!important;color:var(--mut)!important;padding:10px 12px!important}
+.rpe button{border-radius:12px!important;background:var(--glass2)!important;border:.5px solid transparent!important;color:var(--txt)!important}
+.rpe button.on{background:var(--acc-grad)!important;color:#fff!important}
+.tbl td{border-bottom:.5px solid var(--hair)!important}
+h2{font-size:24px!important;font-weight:760!important;letter-spacing:-.035em}
+h3{color:var(--h3)!important;font-size:18px!important;font-weight:700!important;letter-spacing:-.025em}
+.opt b,.wo .g{letter-spacing:-.025em}
+.rest{color:var(--mut)}
+.rest.big{color:var(--acc-t)!important}
+.rest.big:before,.rest.big:after,.rest:before{border-top-color:var(--dash)!important}
+.toast{background:var(--bar)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:999px!important;box-shadow:var(--shadow-lg)}
+.parttxt{color:var(--mut)!important}
+.pace.ok{color:var(--ok)!important}.pace.bad{color:var(--bad)!important}
+.spark polyline{stroke:url(#g)}
+
+.ico{width:1.1em;height:1.1em;vertical-align:-.18em;display:inline-block;flex:none}
+.hdrbtn .ico,.btn .ico,.chip .ico{margin-right:2px}
 @media print{header,nav,.noprint,.toast{display:none!important}body{background:#fff;color:#000;padding:0}main{max-width:none;padding:0}.card{background:#fff;border:1px solid #bbb;break-inside:avoid;color:#000}.muted,.small.muted,.tiny.muted{color:#444!important}.stat div{background:#f2f2f2}}
 </style>
 </head>
@@ -152,8 +244,8 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-bottom:6px
 <div class="toast" id="toast"></div>
 <input type="file" id="importfile" accept="application/json,.json" hidden>
 <input type="file" id="photofile" accept="image/*" multiple hidden>
-<script src="parser.js?v=14"></script>
-<script src="gym-parser.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="parser.js?v=15"></script>
+<script src="gym-parser.js?v=15"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
