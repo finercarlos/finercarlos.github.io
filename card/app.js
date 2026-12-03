@@ -204,15 +204,31 @@
     e.stopPropagation();
     const text = await buildVCard();
     const blob = new Blob([text], { type: "text/vcard;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = (C.name || "contact").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    const fileName = (C.name || "contact").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase() + ".vcf";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+    // Abierta desde el icono de la pantalla de inicio (iOS), las descargas no funcionan:
+    // se usa el menú de compartir, que ofrece "Contactos".
+    const standalone = navigator.standalone === true ||
+      window.matchMedia("(display-mode: standalone)").matches;
+    let shared = false;
+    if (standalone && navigator.canShare) {
+      const file = new File([blob], fileName, { type: "text/vcard" });
+      if (navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); shared = true; }
+        catch (err) { if (err && err.name === "AbortError") return; }
+      }
+    }
+    if (!shared) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
 
     const label = $("span", saveBtn);
     const old = label.textContent;

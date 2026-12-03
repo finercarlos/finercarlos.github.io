@@ -21,6 +21,10 @@ Abre http://localhost:5178
 
 La tarjeta vive en la carpeta `card/` del repositorio `finercarlos.github.io`. Todo lo que se sube a la rama `main` se publica solo en https://finercarlos.github.io/card/ en uno o dos minutos.
 
+## Icono en el iPhone
+
+En Safari: **Compartir → Añadir a pantalla de inicio**. Aparece con el nombre **card** y el icono `assets/apple-touch-icon.png` (180×180). El nombre se cambia en `index.html` (`apple-mobile-web-app-title`) y en `manifest.webmanifest`.
+
 ## Archivos
 
 | Archivo      | Qué hace                                                  |
