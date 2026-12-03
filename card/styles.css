@@ -241,6 +241,15 @@ a { -webkit-tap-highlight-color: transparent; }
           backdrop-filter: url(#liquid) blur(7px) saturate(185%);
 }
 
+/* Safari no recorta con overflow+border-radius las capas compuestas
+   (backface-visibility, mask, blend) dentro de un contexto 3D:
+   cada capa se recorta a sí misma con las esquinas redondeadas */
+.glass > * {
+  border-radius: var(--radius);
+  -webkit-clip-path: inset(0 round var(--radius));
+          clip-path: inset(0 round var(--radius));
+}
+
 /* borde cromado/iridiscente */
 .glass::after {
   content: "";
