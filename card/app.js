@@ -267,9 +267,13 @@
   fitCard();
   addEventListener("resize", fitCard);
 
-  // efecto 3D: activado por defecto; el visitante lo puede apagar (se recuerda)
-  let on3d = true;
-  try { on3d = localStorage.getItem("card-3d") !== "off"; } catch { /* modo privado */ }
+  // efecto 3D: en ordenador activado por defecto; en móvil apagado (así no salta
+  // el aviso de permiso del giroscopio al abrir). Se recuerda lo que elija cada uno.
+  let on3d = !matchMedia("(pointer: coarse)").matches;
+  try {
+    const saved = localStorage.getItem("card-3d");
+    if (saved) on3d = saved === "on";
+  } catch { /* modo privado */ }
 
   function aim(nx, ny) {           // nx, ny en -1..1
     if (!on3d) return;
@@ -393,19 +397,10 @@
     if (on3d) startGyro();
   });
 
-  if (coarse && D) {
-    if (needsPermission) {
-      // el primer toque en cualquier sitio activa el giroscopio
-      const first = (e) => {
-        if (e.target.closest && e.target.closest("#toggle-3d")) return;
-        document.removeEventListener("touchend", first, true);
-        if (on3d) startGyro();
-      };
-      document.addEventListener("touchend", first, true);
-    } else if (on3d) {
-      startGyro();
-    }
-  }
+  // el giroscopio solo arranca al encender el 3D con el botón (ahí iOS pide permiso).
+  // iOS no guarda ese permiso entre visitas, así que allí siempre se empieza apagado.
+  if (coarse && needsPermission && on3d) set3d(false, false);
+  if (on3d) startGyro();
 
   /* ───────────── Refracción liquid glass (Chromium) ───────────── */
   const isChromium = !!(navigator.userAgentData && navigator.userAgentData.brands
