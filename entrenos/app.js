@@ -1,7 +1,7 @@
 /* Entrenos — app de registro de entrenamientos (PWA, datos en el propio móvil) */
 (function () {
   'use strict';
-  const VERSION = '15';
+  const VERSION = '16';
   const LS_W = 'entrenos.workouts.v1', LS_D = 'entrenos.draft.v1', LS_RM = 'entrenos.rms.v1', LS_SET = 'entrenos.settings.v1', LS_CALC = 'entrenos.calc.v1';
   const SEED_EX = ['Clean and jerk', 'Arrancada', 'Cargada', 'Coso', 'Peso muerto', 'Sentadilla 90', 'Hip thrust', 'Press banca', 'Gemelos barra', 'Jalón', 'Remo sentado'];
   const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -17,7 +17,7 @@
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast('No se pudo guardar en el móvil'); } }
   let workouts = load(LS_W, []);
   let draft = load(LS_D, null) || newDraft();
-  const S = { view: 'input', detailId: null, edit: false, prog: null, calcTab: 'pace', ocr: null };
+  const S = { skipCompMode: (() => { try { return localStorage.getItem('entrenos.cmskip') === todayISO(); } catch (e) { return false; } })(), view: 'input', detailId: null, edit: false, prog: null, calcTab: 'pace', ocr: null };
   let rms = load(LS_RM, null) || { round: 2.5, list: SEED_EX.map(n => ({ id: uid(), name: n, rm: null, date: null, history: [] })) };
   let settings = load(LS_SET, { apiKey: '' });
   if (!settings.v15) { settings.theme = 'auto'; settings.v15 = true; save(LS_SET, settings); }
@@ -155,9 +155,11 @@
 
   // ---------- vistas ----------
   function render() {
-    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.nav === ({ detail: 'history', report: 'history', settings: 'input', comp: 'progress' }[S.view] || S.view)));
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.nav === ({ detail: 'history', report: 'history', settings: 'input', comp: 'progress', cm: 'progress' }[S.view] || S.view)));
     $hdr.innerHTML = '';
-    if (S.view === 'comp') renderComp();
+    if (S.view !== S.lastView) { S.lastView = S.view; $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter'); }
+    if (S.view === 'cm') { const c = comps.find(x => x.id === S.cmId); if (c) renderCompMode(c); else { S.view = 'progress'; render(); } }
+    else if (S.view === 'comp') renderComp();
     else if (S.view === 'report') renderReport();
     else if (S.view === 'calc') renderCalc();
     else if (S.view === 'settings') renderSettings();
@@ -168,6 +170,7 @@
   }
 
   function renderInput() {
+    if (draft.stage === 'paste' && !S.skipCompMode && todaysComp()) { renderCompMode(todaysComp()); return; }
     if (draft.stage === 'paste') {
       $title.innerHTML = 'Nuevo entreno<small>Pega el mensaje o sube una foto</small>';
       $hdr.innerHTML = '<button class="hdrbtn" data-act="settings">Ajustes</button>';
@@ -240,7 +243,7 @@
   }
 
   function repRow(r, p, b, i) {
-    const cls = ['rep', r.status === 'locked' ? 'locked' : '', r.status === 'skipped' ? 'skipped' : '', r.optional ? 'opt-rep' : ''].join(' ');
+    const cls = ['rep', S.pop === `${p}-${b}-${r}` ? 'pop' : '', r.status === 'locked' ? 'locked' : '', r.status === 'skipped' ? 'skipped' : '', r.optional ? 'opt-rep' : ''].join(' ');
     const dis = r.status !== 'pending' && !S.edit ? 'disabled' : '';
     const unitLab = r.unit === 'm' ? 'metros' : (r.dist ? 'm' : '');
     const ph = r.status === 'skipped' ? (r.value ? 'Incompleta' : 'No hecha') : (r.unit === 'm' ? 'distancia (m)' : (r.dist >= 400 ? 'tiempo · ej 1,25' : r.dist <= 150 ? 'tiempo · ej 6,85' : 'tiempo · ej 52,4'));
@@ -454,7 +457,7 @@
   // ---------- progresión ----------
   function renderProgress() {
     $title.innerHTML = 'Progreso<small>Forma, ciclos y marcas</small>';
-    const top = warningsHtml() + formHtml() + compsHtml() + cyclesHtml() + painsHtml() + pbsHtml() + '<h2 style="margin-top:22px">Por distancia y ejercicio</h2>';
+    const top = warningsHtml() + formHtml() + chartsHtml() + compsHtml() + cyclesHtml() + painsHtml() + pbsHtml() + '<h2 style="margin-top:22px">Por distancia y ejercicio</h2>';
     const series = {}; // label -> [{date, vals}]
     workouts.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(w => {
       const per = {};
@@ -576,7 +579,7 @@
           const kgs = [...new Set(xs.map(x => x.value !== '' && x.value != null ? x.value : (tg != null ? fmtKg(tg) : '')))];
           const reps = xs.map(x => x.repsDone != null ? x.repsDone : x.reps).join(' + ');
           const chg = xs.some(x => (x.value !== '' && x.value != null && (tg == null || num(x.value) !== tg)) || x.repsDone != null);
-          h += `<button class="grow-row ${st} ${chg ? 'chg' : ''}" data-act="gset" data-i="${i}" data-j="${g.js[0]}">
+          h += `<button class="grow-row ${st} ${chg ? 'chg' : ''} ${S.pop === 'g' + i + '-' + g.n ? 'pop' : ''}" data-act="gset" data-i="${i}" data-j="${g.js[0]}">
             <span class="gchk">${st === 'done' ? '✓' : st === 'skip' ? '✕' : ''}</span>
             <span class="gser">Serie ${g.n}</span>
             <span class="greps">${st === 'skip' ? 'No hecha' : esc(reps) + ' <small>reps</small>'}</span>
@@ -642,6 +645,8 @@
       case 'gedit': S.gEdit = S.gEdit === i ? null : i; render(); return true;
       case 'gall': { const ss = w.lifts[i].sets; const all = ss.every(x => x.status !== 'pending'); ss.forEach(x => { if (all) { if (x.status === 'locked') x.status = 'pending'; } else if (x.status === 'pending') x.status = 'locked'; }); persistDraft(); render(); return true; }
       case 'gset': {
+        const gpBefore = (() => { let d = 0; w.lifts.forEach(l2 => { [...new Set(l2.sets.map(x => x.n))].forEach(n2 => { if (l2.sets.filter(x => x.n === n2).every(x => x.status !== 'pending')) d++; }); }); return d; })();
+        setTimeout(() => { let d = 0, t = 0; w.lifts.forEach(l2 => { [...new Set(l2.sets.map(x => x.n))].forEach(n2 => { t++; if (l2.sets.filter(x => x.n === n2).every(x => x.status !== 'pending')) d++; }); }); if (t && d === t && gpBefore < t) celebrate(); }, 150);
         const l = w.lifts[i], n = l.sets[j].n; const xs = l.sets.filter(x => x.n === n);
         if (S.gEdit === i) {
           const tg = liftTarget(w, l);
@@ -657,8 +662,8 @@
             const rs = m[2] ? m[2].split('+').map(q => +q.trim()) : null;
             xs.forEach((x, t) => { x.value = fmtKg(+m[1]); const rd = rs ? rs[Math.min(t, rs.length - 1)] : null; x.repsDone = rd != null && rd !== +x.reps ? rd : null; x.status = 'locked'; });
           }
-        } else { const all = xs.every(x => x.status === 'locked'); xs.forEach(x => { x.status = all ? 'pending' : 'locked'; }); }
-        persistDraft(); render(); return true;
+        } else { const all = xs.every(x => x.status === 'locked'); xs.forEach(x => { x.status = all ? 'pending' : 'locked'; }); if (!all) popKey('g' + i + '-' + n); }
+        { const before = S._gb; persistDraft(); render(); } return true;
       }
       case 'gskip': { const x = w.lifts[i].sets[j]; x.status = x.status === 'skipped' ? 'pending' : 'skipped'; persistDraft(); render(); return true; }
       case 'gdel': w.lifts[i].sets.splice(isNaN(j) ? w.lifts[i].sets.length - 1 : j, 1); persistDraft(); render(); return true;
@@ -1280,7 +1285,7 @@
     const t = S.themeOverride || settings.theme || 'auto';
     const dark = t === 'auto' ? !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) : t === 'dark';
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', dark ? '#000000' : '#f2f2f7');
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', dark ? '#031634' : '#e8f6ff');
   }
 
   // ---------- repetir entreno ----------
@@ -1393,7 +1398,16 @@
     $title.innerHTML = (c.id && comps.some(x => x.id === c.id) ? 'Competición' : 'Nueva competición') + '<small>' + (c.date ? fmtDate(c.date, true) : '') + '</small>';
     $hdr.innerHTML = '<button class="hdrbtn" data-act="compback">‹ Volver</button>';
     const past = c.date && daysFromToday(c.date) < 0;
-    let h = `<div class="card">
+    let h = `<div class="card"><b>Rellenar desde la web de la federación</b>
+      <p class="small muted" style="margin:4px 0 8px">Pega el enlace oficial de la competición y, si quieres, tus pruebas para que solo apunte esas.</p>
+      <input class="field" id="cf-link" type="url" inputmode="url" value="${esc(c.link || '')}" placeholder="https://… (RFEA, federación autonómica…)" style="margin-bottom:8px">
+      <input class="field" id="cf-mine" value="${esc(c.mine || '')}" placeholder="Mis pruebas (ej. 800, 400) · opcional" style="margin-bottom:10px">
+      ${settings.apiKey ? `<button class="btn pri block" data-act="cfauto" ${S.cfBusy ? 'disabled' : ''}>${S.cfBusy ? ic('clock') + ' Leyendo la página…' : 'Rellenar automáticamente'}</button><div class="tiny muted" style="margin-top:6px">Usa tu clave de Claude (unos céntimos por competición).</div>`
+        : `<button class="btn block" data-act="cfcopy">${ic('copy')} Copiar petición para Claude</button>
+      <p class="tiny muted" style="margin:6px 0 8px">Pégala en la app de Claude (tu plan, sin coste extra). Claude abre la página y te devuelve los datos: cópialos y pégalos aquí.</p>
+      <textarea class="field" id="cf-paste" style="min-height:70px" placeholder="Pega aquí la respuesta de Claude">${esc(S.cfPaste || '')}</textarea>
+      <button class="btn pri block" data-act="cfpaste" style="margin-top:8px">Rellenar con la respuesta</button>`}
+    </div><div class="card">
       <label class="small muted">Nombre</label><input class="field" id="cf-name" value="${esc(c.name)}" placeholder="Campeonato de Andalucía Sub-23" style="margin:4px 0 10px">
       <label class="small muted">Lugar</label><input class="field" id="cf-place" value="${esc(c.place)}" placeholder="Estadio de la Cartuja, Sevilla" style="margin:4px 0 10px">
       <div class="row"><div class="grow"><label class="small muted">Fecha</label><input class="field" type="date" id="cf-date" value="${esc(c.date)}" style="margin-top:4px"></div>
@@ -1403,7 +1417,8 @@
     (c.events || []).forEach((e, i) => {
       h += `<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">
         <div class="row"><div class="grow"><label class="tiny muted">Prueba</label><input class="field" data-cev="${i}" data-f="prueba" value="${esc(e.prueba)}" placeholder="800"></div>
-        <div class="grow"><label class="tiny muted">Objetivo</label><input class="field" inputmode="decimal" data-cev="${i}" data-f="objetivo" value="${esc(e.objetivo)}" placeholder="2:05"></div></div>
+        <div class="grow"><label class="tiny muted">Objetivo</label><input class="field" inputmode="decimal" data-cev="${i}" data-f="objetivo" value="${esc(e.objetivo)}" placeholder="2:05"></div>
+        <div style="width:96px"><label class="tiny muted">Hora</label><input class="field" type="time" data-cev="${i}" data-f="hora" value="${esc(e.hora || '')}"></div></div>
         ${past || e.resultado ? `<div class="row" style="margin-top:6px"><div class="grow"><label class="tiny muted">Resultado</label><input class="field" inputmode="decimal" data-cev="${i}" data-f="resultado" value="${esc(e.resultado)}" placeholder="2:04.5"></div>
         <div class="grow"><label class="tiny muted">Puesto / ronda</label><input class="field" data-cev="${i}" data-f="puesto" value="${esc(e.puesto)}" placeholder="3º final"></div></div>
         <div class="row" style="margin-top:6px"><div class="grow"><label class="tiny muted">Viento (m/s, si aplica)</label><input class="field" inputmode="decimal" data-cev="${i}" data-f="viento" value="${esc(e.viento)}" placeholder="+1,2"></div>
@@ -1413,6 +1428,7 @@
     h += `<div class="card"><label class="small muted">Notas / sensaciones / táctica</label><textarea class="field" id="cf-notes" style="min-height:80px;margin-top:4px" placeholder="Calentamiento, cómo fue la carrera, qué mejorar…">${esc(c.notes)}</textarea></div>`;
     if (c.weather) h += `<div class="card small">${weatherLine(c.weather)}</div>`;
     h += `<button class="btn pri block" data-act="compsave">Guardar competición</button>`;
+    if (comps.some(x => x.id === c.id) && c.date && daysFromToday(c.date) >= 0) h += `<button class="btn block" data-act="cmopen" style="margin-top:8px">${ic('flag')} Ver modo competición</button>`;
     if (comps.some(x => x.id === c.id)) h += `<button class="btn ghost block" data-act="compdel" style="margin-top:8px;color:var(--bad)">Borrar competición</button>`;
     $app.innerHTML = h;
   }
@@ -1420,6 +1436,7 @@
     const c = S.compDraft;
     if (!c.date) { toast('Pon la fecha'); return; }
     c.events = (c.events || []).filter(e => e.prueba || e.resultado);
+    const old = comps.find(x => x.id === c.id); if (old && old.checklist && !c.checklist) c.checklist = old.checklist;
     const i = comps.findIndex(x => x.id === c.id);
     if (i >= 0) comps[i] = c; else comps.push(c);
     save(LS_COMP, comps);
@@ -1431,7 +1448,7 @@
       if (!pb || sec < pb.time) {
         if (confirm(`¡Enhorabuena! ${e.resultado} en ${dist} m ${pb ? 'mejora tu marca (' + fmtT(pb.time).replace('.', ',') + ')' : 'es tu primera marca apuntada en esa distancia'}. ¿Guardarla en Mis marcas?`)) {
           if (pb) Object.assign(pb, { time: sec, date: c.date }); else pbs.push({ id: uid(), dist, time: sec, date: c.date });
-          save(LS_PB, pbs);
+          save(LS_PB, pbs); setTimeout(celebrate, 300);
         }
       }
     });
@@ -1492,6 +1509,166 @@
     return t;
   }
 
+  // ---------- gráficos (Progreso) ----------
+  function chartsHtml() {
+    const now = weekStart(todayISO());
+    const weeks = []; for (let i = 11; i >= 0; i--) weeks.push(addDays(now, -7 * i));
+    const data = weeks.map(k => ({ k, load: weekStats(k).load, tag: (weekTagInfo(k) || {}).tag }));
+    if (!data.some(d => d.load)) return '';
+    const W = 340, H = 150, pl = 28, pb = 22, pt = 14, bw = (W - pl - 6) / 12;
+    const mx = Math.max(...data.map(d => d.load)) || 1;
+    const nice = Math.ceil(mx / 500) * 500 || 500;
+    let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Carga semanal de las últimas 12 semanas">`;
+    [0, .5, 1].forEach(f => { const y = pt + (H - pt - pb) * (1 - f); s += `<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" class="gl"/><text x="${pl - 4}" y="${y + 3}" class="ax" text-anchor="end">${Math.round(nice * f)}</text>`; });
+    data.forEach((d, i) => {
+      const h = (H - pt - pb) * d.load / nice; const x = pl + 4 + i * bw; const y = H - pb - h;
+      const cls = d.tag === 'D' ? 'b-d' : d.tag ? 'b-c' : 'b-n';
+      s += `<rect x="${x}" y="${y}" width="${bw - 6}" height="${Math.max(h, d.load ? 2 : 0)}" rx="5" class="${cls}${d.k === now ? ' b-now' : ''}"/>`;
+      if (i % 2 === 1 || d.k === now) s += `<text x="${x + (bw - 6) / 2}" y="${H - 6}" class="ax" text-anchor="middle">${d.k === now ? 'hoy' : 'S' + isoWeekNum(d.k)}</text>`;
+    });
+    s += '</svg>';
+    let h = `<h2 style="margin-top:22px">Gráficos</h2><div class="card"><div class="row" style="justify-content:space-between"><b>Carga semanal</b><span class="tiny muted">min × RPE</span></div>${s}
+      <div class="legend"><span><i class="b-c"></i>Carga</span><span><i class="b-d"></i>Descarga</span><span><i class="b-n"></i>Sin marcar</span></div></div>`;
+    // línea del estado de forma
+    const pts = weeks.map(k => { const end = addDays(k, 6) < todayISO() ? addDays(k, 6) : todayISO(); const f = formState(end); return f.enough ? { k, v: f.total } : null; });
+    const val = pts.filter(Boolean);
+    if (val.length >= 2) {
+      const y = v => pt + (H - pt - pb) * (1 - v / 100);
+      const xs = i => pl + 4 + i * bw + (bw - 6) / 2;
+      let l = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Estado de forma en las últimas 12 semanas">`;
+      [0, 50, 100].forEach(v => { l += `<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="gl${v === 50 ? ' gl50' : ''}"/><text x="${pl - 4}" y="${y(v) + 3}" class="ax" text-anchor="end">${v}</text>`; });
+      const path = pts.map((p, i) => p ? [xs(i), y(p.v)] : null).filter(Boolean);
+      l += `<polyline points="${path.map(p => p.join(',')).join(' ')}" class="ln"/>`;
+      path.forEach((p, i) => { l += `<circle cx="${p[0]}" cy="${p[1]}" r="${i === path.length - 1 ? 4.5 : 3}" class="dt${i === path.length - 1 ? ' dt-last' : ''}"/>`; });
+      const last = val[val.length - 1];
+      l += `<text x="${path[path.length - 1][0]}" y="${path[path.length - 1][1] - 9}" class="ax lbl" text-anchor="middle">${last.v}</text>`;
+      pts.forEach((p, i) => { if (i % 2 === 1) l += `<text x="${xs(i)}" y="${H - 6}" class="ax" text-anchor="middle">S${isoWeekNum(weeks[i])}</text>`; });
+      l += '</svg>';
+      h += `<div class="card"><div class="row" style="justify-content:space-between"><b>Estado de forma</b><span class="tiny muted">50 = igual que antes</span></div>${l}</div>`;
+    }
+    return h;
+  }
+
+  // ---------- modo competición ----------
+  const DEFAULT_WARMUP = [[75, 'Llegar, confirmar inscripción y recoger dorsal'], [50, 'Trote suave 10-12 min'], [38, 'Movilidad y técnica de carrera'], [28, 'Progresivos 3-4 × 80 m'], [20, 'Cámara de llamadas (confirma la hora exacta)'], [10, 'Últimos cambios de ritmo y salidas cortas'], [0, '¡A competir!']];
+  const DEFAULT_CHECK = ['Clavos y llave', 'Dorsal e imperdibles', 'Licencia / DNI', 'Zapatillas de calentar', 'Ropa de abrigo', 'Agua y algo de comer', 'Cinta o rodillo', 'Auriculares'];
+  function warmupPlan() { return settings.warmup || DEFAULT_WARMUP; }
+  function todaysComp() { return comps.find(c => c.date === todayISO()) || null; }
+  function hm(d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function eventDate(c, e) { if (!e.hora || !/^\d{1,2}:\d{2}$/.test(e.hora)) return null; const [h, m] = e.hora.split(':').map(Number); const d = parseISO(c.date); d.setHours(h, m, 0, 0); return d; }
+  function untilTxt(ms) { const m = Math.round(ms / 60000); if (m <= 0) return 'ahora'; if (m < 60) return 'en ' + m + ' min'; return 'en ' + Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); }
+  function renderCompMode(c) {
+    const now = new Date();
+    $title.innerHTML = `<span class="ttl">${esc(c.name || 'Competición')}</span><small>Modo competición${c.place ? ' · ' + esc(c.place) : ''}</small>`;
+    $hdr.innerHTML = `<button class="hdrbtn" data-act="cmexit">Salir</button>`;
+    const evs = (c.events || []).filter(e => e.prueba).map(e => ({ e, d: eventDate(c, e) }));
+    const next = evs.filter(x => x.d && x.d > new Date(now.getTime() - 15 * 60000)).sort((a, b) => a.d - b.d)[0];
+    let h = '';
+    if (next) {
+      h += `<div class="card cm-hero"><div class="tiny muted">Próxima prueba</div><div class="cm-ev">${esc(next.e.prueba)}</div>
+        <div class="cm-time">${esc(next.e.hora)} <span>${untilTxt(next.d - now)}</span></div>${next.e.objetivo ? `<div class="small">Objetivo: <b>${esc(next.e.objetivo)}</b></div>` : ''}</div>`;
+      const plan = warmupPlan();
+      h += `<div class="card"><div class="row" style="justify-content:space-between"><b>Calentamiento</b><button class="addrep" data-act="cmwarm" style="padding:0">${ic('pen')} Editar</button></div><div class="tl">`;
+      plan.forEach(([mins, txt], i) => {
+        const t = new Date(next.d.getTime() - mins * 60000); const tNext = i + 1 < plan.length ? new Date(next.d.getTime() - plan[i + 1][0] * 60000) : new Date(next.d.getTime() + 10 * 60000);
+        const st = now >= tNext ? 'past' : now >= t ? 'now' : '';
+        h += `<div class="tl-row ${st}"><span class="tl-t">${hm(t)}</span><span class="tl-dot"></span><span class="tl-x">${esc(txt)}</span></div>`;
+      });
+      h += `</div><p class="tiny muted" style="margin:8px 0 0">Horas calculadas hacia atrás desde las ${esc(next.e.hora)}. Ajusta el plan a lo que te diga tu entrenador.</p></div>`;
+    } else {
+      h += `<div class="card"><b>Hoy compites</b><p class="small muted" style="margin:4px 0 8px">Pon la hora de tus pruebas para tener la cuenta atrás y el plan de calentamiento.</p><button class="btn block" data-act="compopen" data-id="${c.id}">Añadir horas</button></div>`;
+    }
+    if (evs.length > 1 || (evs.length && !next)) h += `<div class="card"><b>Pruebas de hoy</b>${evs.map(x => `<div class="row small" style="justify-content:space-between;margin-top:8px"><span><b>${esc(x.e.prueba)}</b>${x.e.objetivo ? ' · obj. ' + esc(x.e.objetivo) : ''}</span><span class="muted">${esc(x.e.hora || '—')}</span></div>`).join('')}</div>`;
+    const cl = c.checklist || DEFAULT_CHECK.map(t => ({ t, done: false }));
+    const dn = cl.filter(x => x.done).length;
+    h += `<div class="card"><div class="row" style="justify-content:space-between"><b>En la mochila</b><span class="small muted">${dn}/${cl.length}</span></div><div class="glist">${cl.map((x, i) => `<button class="grow-row cl ${x.done ? 'done' : ''}" data-act="cmcheck" data-i="${i}"><span class="gchk">${x.done ? ic('check') : ''}</span><span class="greps" style="font-size:16px;font-weight:600">${esc(x.t)}</span></button>`).join('')}</div>
+      <button class="addrep" data-act="cmadd">+ Añadir cosa</button></div>`;
+    if (c.weather) h += `<div class="card small">${weatherLine(c.weather)}</div>`;
+    if (c.notes) h += `<div class="card small"><div class="tiny muted">Notas</div>${esc(c.notes)}</div>`;
+    h += `<button class="btn pri block" data-act="compopen" data-id="${c.id}">Apuntar resultados</button>`;
+    $app.innerHTML = h;
+  }
+  setInterval(() => { if (S.view === 'input' && draft.stage === 'paste' && todaysComp() && !S.skipCompMode && !document.activeElement.matches('input,textarea')) render(); }, 30000);
+
+  // ---------- rellenar competición desde un enlace ----------
+  function compPrompt(link, mine) {
+    return `Abre esta página oficial de una competición de atletismo: ${link}\n\nExtrae el nombre de la competición, la fecha, el lugar (instalación y ciudad), si es en pista cubierta o al aire libre, y las pruebas con su hora${mine ? `. Devuelve SOLO estas pruebas del atleta: ${mine}` : ''}.\n\nResponde ÚNICAMENTE con este formato, sin nada más:\nNOMBRE: ...\nFECHA: AAAA-MM-DD\nLUGAR: ...\nPISTA: cubierta o aire libre\nPRUEBA: <prueba> | <HH:MM> | <categoría o ronda>\n\nUna línea PRUEBA por cada prueba. Si un dato no aparece en la página, déjalo vacío.`;
+  }
+  function parseCompText(t) {
+    const out = { events: [] };
+    String(t || '').split('\n').forEach(line => {
+      const m = line.replace(/[*_`]/g, '').match(/^\s*(?:[-•]\s*)?(NOMBRE|FECHA|LUGAR|PISTA|PRUEBA)\s*:\s*(.*)$/i); if (!m) return;
+      const k = m[1].toUpperCase(), v = m[2].trim();
+      if (!v) return;
+      if (k === 'NOMBRE') out.name = v;
+      if (k === 'LUGAR') out.place = v;
+      if (k === 'PISTA') out.venue = /cubierta/i.test(v) ? 'cubierta' : 'aire';
+      if (k === 'FECHA') { let d = v.match(/(\d{4})-(\d{2})-(\d{2})/); if (d) out.date = d[0]; else if ((d = v.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/))) out.date = d[3] + '-' + d[2].padStart(2, '0') + '-' + d[1].padStart(2, '0'); }
+      if (k === 'PRUEBA') {
+        const [p, hr, extra] = v.split('|').map(x => (x || '').trim());
+        const hh = (hr || '').replace('.', ':').replace(/h$/i, '').match(/(\d{1,2}):(\d{2})/);
+        out.events.push({ prueba: p + (extra ? ' (' + extra + ')' : ''), hora: hh ? hh[1].padStart(2, '0') + ':' + hh[2] : '', objetivo: '', resultado: '', puesto: '', viento: '' });
+      }
+    });
+    return out;
+  }
+  function applyCompData(d) {
+    const c = S.compDraft; let n = 0;
+    ['name', 'place', 'date', 'venue'].forEach(k => { if (d[k]) { c[k] = d[k]; n++; } });
+    if (d.events.length) {
+      const keep = (c.events || []).filter(e => e.prueba || e.objetivo);
+      d.events.forEach(e => { const ex = keep.find(x => x.prueba && parseInt(x.prueba, 10) === parseInt(e.prueba, 10)); if (ex) { if (!ex.hora) ex.hora = e.hora; } else keep.push(e); });
+      c.events = keep; n += d.events.length;
+    }
+    return n;
+  }
+  async function autofillComp() {
+    const c = S.compDraft; if (!c.link) { toast('Pega primero el enlace'); return; }
+    S.cfBusy = true; render();
+    try {
+      const mod = await import('./vendor/anthropic-sdk-1.7.0.mjs');
+      const client = new mod.default({ apiKey: settings.apiKey, dangerouslyAllowBrowser: true });
+      const messages = [{ role: 'user', content: compPrompt(c.link, c.mine) }];
+      let resp;
+      for (let i = 0; i < 4; i++) {
+        resp = await client.beta.messages.create({
+          model: 'claude-opus-5-5', max_tokens: 4000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+          output_config: { effort: 'low' }, tools: [{ type: 'web_fetch_20260209', name: 'web_fetch', max_uses: 4 }], messages
+        });
+        if (resp.stop_reason !== 'pause_turn') break;
+        messages.push({ role: 'assistant', content: resp.content });
+      }
+      if (resp.stop_reason === 'refusal') throw new Error('refusal');
+      const text = resp.content.filter(b => b.type === 'text').map(b => b.text).join('\n');
+      const n = applyCompData(parseCompText(text));
+      toast(n ? 'Datos rellenados: revísalos' : 'No encontré datos en esa página');
+    } catch (err) { toast(ocrError(err)); }
+    S.cfBusy = false; render();
+  }
+
+  // ---------- animaciones ----------
+  const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function celebrate() {
+    if (REDUCED) return;
+    const cv = document.createElement('canvas'); cv.className = 'confetti'; const dpr = window.devicePixelRatio || 1;
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; document.body.appendChild(cv);
+    const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+    const cols = ['#5ac8fa', '#0a84ff', '#64d2ff', '#ffffff', '#30d158', '#bfe3ff'];
+    const ps = Array.from({ length: 130 }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 80, y: innerHeight * .35, vx: (Math.random() - .5) * 11, vy: -Math.random() * 11 - 4, r: Math.random() * 6 + 3, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6, va: (Math.random() - .5) * .3 }));
+    const t0 = performance.now();
+    (function f(t) {
+      const k = (t - t0) / 1800; ctx.clearRect(0, 0, innerWidth, innerHeight);
+      ps.forEach(p => { p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; ctx.save(); ctx.globalAlpha = Math.max(0, 1 - k); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore(); });
+      if (k < 1) requestAnimationFrame(f); else cv.remove();
+    })(t0);
+    if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+  }
+  function popKey(k) { S.pop = k; setTimeout(() => { if (S.pop === k) S.pop = null; }, 700); }
+  function checkComplete(before) {
+    const w = draft.workout; if (!w) return;
+    const pr = progress(w); if (pr.tot && pr.done === pr.tot && before < pr.tot) setTimeout(celebrate, 120);
+  }
+
   // ---------- acciones ----------
   function getRep(el) { const p = +el.dataset.p, b = +el.dataset.b, r = +el.dataset.r; return { p, b, r, rep: draft.workout.parts[p].blocks[b].reps[r] }; }
   function focusNext(p, b, r) {
@@ -1508,7 +1685,7 @@
     if (rep.status === 'locked') { rep.status = 'pending'; persistDraft(); render(); setTimeout(() => { const i = document.getElementById(`in-${p}-${b}-${r}`); i && i.focus(); }, 30); return; }
     if (!rep.value.trim()) { toast('Escribe primero el ' + (rep.unit === 'm' ? 'resultado' : 'tiempo')); document.getElementById(`in-${p}-${b}-${r}`).focus(); return; }
     if (rep.unit !== 'm' && repSec(rep) == null) { toast('No entiendo ese tiempo. Ej: 52,4 · 1,02,5 · 2:45'); return; }
-    rep.status = 'locked'; persistDraft(); render(); focusNext(p, b, r);
+    const before = progress(draft.workout).done; rep.status = 'locked'; popKey(`${p}-${b}-${r}`); persistDraft(); render(); focusNext(p, b, r); checkComplete(before);
   }
 
   function onClick(e) {
@@ -1539,6 +1716,26 @@
       case 'expand': el.classList.toggle('clamp'); break;
       case 'toggle-edit': S.edit = !S.edit; render(); if (S.edit) toast('Modo edición activado'); break;
       case 'settings': S.view = 'settings'; render(); window.scrollTo(0, 0); break;
+      case 'cmexit': if (S.view === 'cm') { S.view = 'progress'; } else { S.skipCompMode = true; try { localStorage.setItem('entrenos.cmskip', todayISO()); } catch (e) { } } render(); window.scrollTo(0, 0); break;
+      case 'cmopen': { const c = S.compDraft; S.cmId = c.id; S.compDraft = null; S.view = 'cm'; render(); window.scrollTo(0, 0); break; }
+      case 'cmcheck': case 'cmadd': {
+        const c = S.view === 'cm' ? comps.find(x => x.id === S.cmId) : todaysComp(); if (!c) break;
+        if (!c.checklist) c.checklist = DEFAULT_CHECK.map(t => ({ t, done: false }));
+        if (a === 'cmcheck') { const it = c.checklist[+el.dataset.i]; it.done = !it.done; }
+        else { const t = prompt('¿Qué más tienes que llevar?'); if (!t || !t.trim()) break; c.checklist.push({ t: t.trim(), done: false }); }
+        save(LS_COMP, comps); render(); break;
+      }
+      case 'cmwarm': {
+        const cur = warmupPlan().map(([m, t]) => m + ' ' + t).join('\n');
+        const v = prompt('Plan de calentamiento: una línea por paso, con los minutos antes de la prueba delante (ej. "45 Trote suave"). Vacío para volver al de por defecto:', cur);
+        if (v == null) break;
+        if (!v.trim()) delete settings.warmup;
+        else { const plan = v.split(/\n|;/).map(l => l.trim().match(/^(\d+)\s*(?:min|')?\s*[-:]?\s*(.+)$/)).filter(Boolean).map(m => [+m[1], m[2]]).sort((a, b) => b[0] - a[0]); if (plan.length) settings.warmup = plan; }
+        save(LS_SET, settings); render(); break;
+      }
+      case 'cfcopy': if (!S.compDraft.link) { toast('Pega primero el enlace'); break; } copyText(compPrompt(S.compDraft.link, S.compDraft.mine), 'Petición copiada: pégala en Claude'); break;
+      case 'cfpaste': { const t = (document.getElementById('cf-paste').value || ''); const n = applyCompData(parseCompText(t)); if (n) { S.cfPaste = ''; toast('Datos rellenados: revísalos'); render(); } else toast('No encuentro los datos. Pega la respuesta completa de Claude'); break; }
+      case 'cfauto': autofillComp(); break;
       case 'repeatw': {
         const src = workouts.find(x => x.id === S.detailId); if (!src) break;
         if (draft.stage === 'form' && draft.workout && !confirm('Tienes un entreno sin guardar. ¿Reemplazarlo?')) break;
@@ -1675,6 +1872,7 @@
     if (el.id === 'raw') { draft.raw = el.value; persistDraft(); return; }
     if (el.id === 'quick') { draft.quick = el.value; persistDraft(); return; }
     if (el.id === 'hsearch') { S.q = el.value; const hl = document.getElementById('hlist'); if (hl) hl.innerHTML = S.q.trim() ? searchResults(S.q) : weeksHtml(); return; }
+    if (el.id === 'cf-paste') { S.cfPaste = el.value; return; }
     if (S.compDraft && el.id && el.id.startsWith('cf-')) { S.compDraft[el.id.slice(3)] = el.value; return; }
     if (S.compDraft && el.dataset.cev != null) { S.compDraft.events[+el.dataset.cev][el.dataset.f] = el.value; return; }
     if (el.id === 'comment') { draft.workout.comment = el.value; persistDraft(); return; }
