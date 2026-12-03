@@ -1,7 +1,7 @@
 /* Entrenos — app de registro de entrenamientos (PWA, datos en el propio móvil) */
 (function () {
   'use strict';
-  const VERSION = '14';
+  const VERSION = '15';
   const LS_W = 'entrenos.workouts.v1', LS_D = 'entrenos.draft.v1', LS_RM = 'entrenos.rms.v1', LS_SET = 'entrenos.settings.v1', LS_CALC = 'entrenos.calc.v1';
   const SEED_EX = ['Clean and jerk', 'Arrancada', 'Cargada', 'Coso', 'Peso muerto', 'Sentadilla 90', 'Hip thrust', 'Press banca', 'Gemelos barra', 'Jalón', 'Remo sentado'];
   const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -20,6 +20,7 @@
   const S = { view: 'input', detailId: null, edit: false, prog: null, calcTab: 'pace', ocr: null };
   let rms = load(LS_RM, null) || { round: 2.5, list: SEED_EX.map(n => ({ id: uid(), name: n, rm: null, date: null, history: [] })) };
   let settings = load(LS_SET, { apiKey: '' });
+  if (!settings.v15) { settings.theme = 'auto'; settings.v15 = true; save(LS_SET, settings); }
   let calc = load(LS_CALC, { mode: 't2p', dist: '300', time: '45', pace: '15', unit: '100', ex: '', w: '', r: '' });
   function persistRM() { save(LS_RM, rms); }
   const LS_WK = 'entrenos.weeks.v1', LS_PB = 'entrenos.pbs.v1';
@@ -84,6 +85,45 @@
   // ---------- utilidades ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  const ICONS = {
+    dumbbell: '<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>',
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/>',
+    doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    pen: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+    pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+    cloud: '<path d="M7 18a4 4 0 01-.5-8A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/>',
+    wind: '<path d="M3 9h12a3 3 0 10-3-3M3 15h16a3 3 0 11-3 3"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    repeat: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 014-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 01-4 4H4"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',
+    auto: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 010 16z" fill="currentColor"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    square: '<rect x="5" y="5" width="14" height="14" rx="3"/>',
+    clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    band: '<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M10.5 11.5h.01M13.5 12.5h.01"/>'
+  };
+  function ic(n) { return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; }
+  // Títulos cortos: "Gym aplicado 1 primera semana: Refuerzo…" -> "Gym 1 · Semana 1"
+  const ORD = { primera: 1, primer: 1, segunda: 2, segundo: 2, tercera: 3, tercer: 3, cuarta: 4, cuarto: 4, quinta: 5, sexta: 6 };
+  function shortTitle(t) {
+    let s = String(t || '').split(':')[0].replace(/\([^)]*\)/g, ' ').replace(/[*_]/g, ' ');
+    s = s.replace(/\b(primera|primer|segunda|segundo|tercera|tercer|cuarta|cuarto|quinta|sexta)\s+semana\b/gi, (m, o) => 'semana ' + ORD[o.toLowerCase()]);
+    s = s.replace(/\bsemana\s+(\d+)/gi, '· Semana $1');
+    s = s.replace(/\b(aplicado|aplicada|entrenamiento de|entrenamiento|series de|sesión de|sesion de)\b/gi, ' ');
+    s = s.replace(/medio\s*fondo\s*[-\/]\s*fondo/gi, 'Medio fondo').replace(/\s*-\s*/g, ' · ').replace(/\s+/g, ' ').trim();
+    s = s.replace(/^·\s*|\s*·$/g, '').replace(/·\s*·/g, '·');
+    if (!s) s = String(t || 'Entreno').slice(0, 24);
+    s = s.toLowerCase().replace(/(^|·\s)(\S)/g, (a, b, c) => b + c.toUpperCase()).replace(/\bgym\b/i, 'Gym');
+    if (s.length > 26) { const w = s.split(' '); let o = ''; for (const x of w) { if ((o + ' ' + x).trim().length > 24) break; o = (o + ' ' + x).trim(); } s = o.replace(/[·\s]+$/, '') + '…'; }
+    return s;
+  }
   function prettyTitle(t) { return t.toLowerCase().replace(/(^|[\s\-\/])(\S)/g, (a, b, c) => b + c.toUpperCase()); }
   let tt;
   function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
@@ -138,15 +178,15 @@
         <div id="ocrstatus">${ocrStatusHtml()}</div>
         <div class="row" style="margin-top:10px">
           <button class="btn" data-act="paste">Pegar</button>
-          <button class="btn" data-act="photo">📷 Foto</button>
+          <button class="btn" data-act="photo">${ic('camera')} Foto</button>
           <button class="btn pri grow" data-act="analyze">Analizar</button>
         </div>
         <div class="card small" style="margin-top:10px"><b>¿Foto de pizarra o libreta?</b> Pásala por la app de Claude (tu plan, sin coste extra): compártela a Claude, pega las instrucciones, copia la respuesta y pégala aquí arriba.
-          <button class="btn block" data-act="copyclaude" style="margin-top:8px">📋 Copiar instrucciones para Claude</button></div>
-        <div class="card" style="margin-top:16px"><b>✍️ ¿Entrenaste sin mensaje del entrenador?</b>
+          <button class="btn block" data-act="copyclaude" style="margin-top:8px">${ic('copy')} Copiar instrucciones para Claude</button></div>
+        <div class="card" style="margin-top:16px"><b>${ic('pen')} ¿Entrenaste sin mensaje del entrenador?</b>
           <p class="small muted" style="margin:4px 0 8px">Cuéntamelo en una frase y lo apunto. Ej: <i>"Rodaje 30 min y 6x200 a 31"</i> o <i>"Gym: sentadilla y press banca, piernas cargadas"</i>.</p>
           <div style="position:relative"><textarea class="field" id="quick" style="min-height:64px;padding-right:56px" placeholder="Qué hiciste… (o pulsa el micro y dímelo)">${esc(draft.quick || '')}</textarea>
-          <button class="ib mic ${S.listening ? 'on' : ''}" data-act="mic" aria-label="Dictar" style="position:absolute;right:6px;top:6px">${S.listening ? '■' : '🎤'}</button></div>
+          <button class="ib mic ${S.listening ? 'on' : ''}" data-act="mic" aria-label="Dictar" style="position:absolute;right:6px;top:6px">${S.listening ? '■' : ic('mic')}</button></div>
           ${S.listening ? '<div class="tiny" style="color:var(--bad);margin-top:4px">● Escuchando… habla y pulsa ■ al terminar</div>' : ''}
           <div class="rpe" style="margin:8px 0">${[...Array(10)].map((_, i) => `<button data-act="quickrpe" data-v="${i + 1}" class="${draft.quickRpe === i + 1 ? 'on' : ''}">${i + 1}</button>`).join('')}</div>
           <button class="btn block" data-act="quicksave">Apuntar (fecha de arriba)</button></div>
@@ -160,7 +200,7 @@
       let h = '';
       if (p.gym) {
         const g = p.gym;
-        h += `<button class="opt" data-act="choose-gym"><b>🏋 ${esc(g.title)}</b><span class="small muted">${esc(g.lifts.map(l => l.name).join(' · '))}${g.applied.length ? ' · ' + g.applied.length + ' ejercicios aplicados' : ''}${g.drags ? ' · arrastres' : ''}</span><br><span class="pill" style="margin-top:8px">${esc(schemeStr(g.scheme))}${g.pct ? ' al ' + g.pct + '%' : ''}</span></button>`;
+        h += `<button class="opt" data-act="choose-gym"><b>${ic('dumbbell')} ${esc(g.title)}</b><span class="small muted">${esc(g.lifts.map(l => l.name).join(' · '))}${g.applied.length ? ' · ' + g.applied.length + ' ejercicios aplicados' : ''}${g.drags ? ' · arrastres' : ''}</span><br><span class="pill" style="margin-top:8px">${esc(schemeStr(g.scheme))}${g.pct ? ' al ' + g.pct + '%' : ''}</span></button>`;
         $app.innerHTML = h + '<button class="addrep" data-act="as-run">No es de gimnasio → tratarlo como entreno de carrera</button>';
         return;
       }
@@ -174,7 +214,7 @@
         const opts = [{ v: '', name: s.variants && s.variants.length ? 'General' : '' }].concat((s.variants || []).map((vv, k) => ({ v: k, name: vv.name, map: vv.map })));
         opts.forEach(o => {
           const sub = o.map ? 'Cambia ' + Object.keys(o.map).map(k => k + '→' + o.map[k]).join(', ') : desc;
-          h += `<button class="opt" data-act="choose" data-i="${i}" data-v="${o.v}"><b>${esc(prettyTitle(s.title))}${o.name ? ' · ' + esc(o.name) : ''}</b><span class="small muted">${esc(sub || 'Sin series detectadas — podrás añadirlas a mano')}</span><br><span class="pill" style="margin-top:8px">${nReps} series</span></button>`;
+          h += `<button class="opt" data-act="choose" data-i="${i}" data-v="${o.v}"><b>${esc(shortTitle(s.title))}${o.name ? ' · ' + esc(o.name) : ''}</b><span class="small muted">${esc(sub || 'Sin series detectadas — podrás añadirlas a mano')}</span><br><span class="pill" style="margin-top:8px">${nReps} series</span></button>`;
         });
       });
       $app.innerHTML = h + '<button class="addrep" data-act="as-gym">¿Es de gimnasio? → tratarlo como gimnasio</button>';
@@ -239,21 +279,34 @@
   function renderForm() {
     const w = draft.workout;
     if (w.type === 'gym') return renderGymForm();
-    $title.innerHTML = esc(prettyTitle(w.group)) + '<small>' + fmtDate(w.date) + (draft.editingId ? ' · editando' : '') + '</small>';
-    $hdr.innerHTML = `<button class="hdrbtn" data-act="theme" data-v="${document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'}" aria-label="Cambiar tema">${document.documentElement.getAttribute('data-theme') === 'light' ? '🌙' : '☀️'}</button><button class="hdrbtn" data-act="toggle-edit">${S.edit ? 'Hecho' : 'Editar'}</button>`;
-    const pr = progress(w);
-    let h = `<div class="sumbar"><span>${pr.done}/${pr.tot}</span><div class="bar"><i style="width:${pr.tot ? pr.done / pr.tot * 100 : 0}%"></i></div>
-      <input type="date" id="fdate" value="${esc(w.date)}" style="background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 6px;font-size:13px"></div>`;
+    formHeader(w);
+    let h = '';
     h += editBar();
     if (w.notes && w.notes.length) h += '<ul class="notes">' + w.notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul>';
     h += renderParts(w);
     h += formFooter(w);
     $app.innerHTML = h;
   }
+  const HICON = {
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>'
+  };
+  function formHeader(w) {
+    const pr = w.type === 'gym' ? (() => { let tot = 0, done = 0; (w.lifts || []).forEach(l => { const ns = [...new Set(l.sets.map(x => x.n))]; ns.forEach(n => { tot++; if (l.sets.filter(x => x.n === n).every(x => x.status !== 'pending')) done++; }); }); return { tot, done }; })() : progress(w);
+    const f = pr.tot ? pr.done / pr.tot : 0;
+    const ti = weekTagInfo(weekStart(w.date));
+    const C = 2 * Math.PI * 18;
+    const light = document.documentElement.getAttribute('data-theme') === 'light';
+    $title.innerHTML = `<span class="ttl">${w.type === 'gym' ? ic('dumbbell') + ' ' : ''}${esc(shortTitle(w.group))}</span><small class="hmeta"><label class="datepick">${cap(fmtDate(w.date))}<svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input type="date" id="fdate" value="${esc(w.date)}"></label>${ti ? '<span class="dotsep">·</span><span>' + TAGS[ti.tag] + '</span>' : ''}${draft.editingId ? '<span class="dotsep">·</span><span>editando</span>' : ''}</small>`;
+    $hdr.innerHTML = `<div class="ring" title="${pr.done} de ${pr.tot} series"><svg viewBox="0 0 44 44"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ac8fa"/><stop offset="1" stop-color="#0a6cff"/></linearGradient></defs><circle cx="22" cy="22" r="18" fill="none" stroke="var(--track)" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="${f >= 1 ? 'var(--ok)' : 'url(#rg)'}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - f)}" style="transition:stroke-dashoffset .5s"/></svg><span class="rt">${f >= 1 ? '✓' : pr.done + '/' + pr.tot}</span></div>
+      <button class="hbtn" data-act="qtheme" aria-label="Cambiar claro/oscuro">${light ? HICON.moon : HICON.sun}</button>
+      <button class="hbtn ${S.edit ? 'on' : ''}" data-act="toggle-edit" aria-label="Editar">${HICON.edit}</button>`;
+  }
   function editBar() {
     return S.edit
-      ? `<div class="card small" style="border-color:var(--acc)"><b>Modo edición.</b> Puedes cambiar tiempos aunque estén bloqueados, distancias, descansos, borrar 🗑, duplicar ⧉ o añadir series y bloques.<button class="btn pri block" data-act="toggle-edit" style="margin-top:10px">✓ Terminar edición</button></div>`
-      : `<button class="btn block" data-act="toggle-edit" style="margin-bottom:12px">✏️ Editar / corregir entreno</button>`;
+      ? `<div class="card small" style="border-color:var(--acc)"><b>Modo edición.</b> Puedes cambiar tiempos aunque estén bloqueados, distancias, descansos, borrar ${ic('trash')}, duplicar ⧉ o añadir series y bloques.<button class="btn pri block" data-act="toggle-edit" style="margin-top:10px">✓ Terminar edición</button></div>`
+      : '';
   }
   function formFooter(w) {
     return `<div class="card"><div class="small muted" style="margin-bottom:6px">Esfuerzo percibido (RPE) <b style="color:var(--acc)">· obligatorio</b> <span class="tiny">1 muy suave · 5 moderado · 8 duro · 10 máximo</span></div><div class="rpe">${[...Array(10)].map((_, i) => `<button data-act="rpe" data-v="${i + 1}" class="${w.rpe === i + 1 ? 'on' : ''}">${i + 1}</button>`).join('')}</div>
@@ -265,7 +318,7 @@
   function renderParts(w) {
     let h = '';
     w.parts.forEach((part, p) => {
-      h += `<div class="part">` + (S.edit ? `<input class="field" style="font-weight:700;color:var(--acc2);margin-bottom:6px" data-act="edittitle" data-p="${p}" value="${esc(part.title)}">` : `<h3>${esc(part.title)}${part.optional ? ' <span class="pill">opcional</span>' : ''}</h3>`) + (!S.edit && mainDist(part) ? `<button class="chip ${part.target ? 'on' : ''}" style="padding:5px 10px;font-size:12px;margin:2px 0 6px" data-act="ptarget" data-p="${p}">🎯 ${part.target ? 'Objetivo: ' + esc(targetTxt(part)) : 'Poner ritmo objetivo'}</button>` : '');
+      h += `<div class="part">` + (S.edit ? `<input class="field" style="font-weight:700;color:var(--acc2);margin-bottom:6px" data-act="edittitle" data-p="${p}" value="${esc(part.title)}">` : `<h3>${esc(part.title)}${part.optional ? ' <span class="pill">opcional</span>' : ''}</h3>`) + (!S.edit && mainDist(part) ? `<button class="chip ${part.target ? 'on' : ''}" style="padding:5px 10px;font-size:12px;margin:2px 0 6px" data-act="ptarget" data-p="${p}">${ic('target')} ${part.target ? 'Objetivo: ' + esc(targetTxt(part)) : 'Poner ritmo objetivo'}</button>` : '');
       if (part.text) h += `<div class="parttxt clamp" data-act="expand">${esc(part.text)}</div>`;
       const multi = part.blocks.length > 1;
       part.blocks.forEach((bl, b) => {
@@ -278,7 +331,7 @@
         bl.reps.forEach((r, i) => {
           h += repRow(r, p, b, i);
           if (i < bl.reps.length - 1) {
-            h += S.edit ? `<div class="rest"><button class="chip" style="padding:5px 10px;font-size:12px" data-act="editrest" data-p="${p}" data-b="${b}" data-r="${i}">${r.rest ? esc(r.rest) : '+ descanso'} ✏️</button></div>`
+            h += S.edit ? `<div class="rest"><button class="chip" style="padding:5px 10px;font-size:12px" data-act="editrest" data-p="${p}" data-b="${b}" data-r="${i}">${r.rest ? esc(r.rest) : '+ descanso'} ${ic('pen')}</button></div>`
               : (r.rest ? `<div class="rest">${esc(r.rest)}</div>` : '');
           }
         });
@@ -315,8 +368,8 @@
   function renderHistory() {
     $title.innerHTML = 'Historial<small>' + workouts.length + ' entrenamientos</small>';
     if (!workouts.length) { $app.innerHTML = '<div class="empty">Aún no hay entrenos guardados.<br><br>Pega el primero en <b>Entreno</b>.</div>' + backupHtml(); return; }
-    $hdr.innerHTML = '<button class="hdrbtn" data-act="report">📄 Informe</button>';
-    $app.innerHTML = `<input class="field" id="hsearch" type="search" placeholder="🔍 Buscar: 300, cuestas, gemelo, press…" value="${esc(S.q || '')}" style="margin-bottom:14px" autocomplete="off"><div id="hlist">${S.q ? searchResults(S.q) : weeksHtml()}</div>` + backupHtml();
+    $hdr.innerHTML = '<button class="hdrbtn" data-act="report">' + ic('doc') + ' Informe</button>';
+    $app.innerHTML = `<input class="field" id="hsearch" type="search" placeholder="Buscar: 300, cuestas, gemelo, press…" value="${esc(S.q || '')}" style="margin-bottom:14px" autocomplete="off"><div id="hlist">${S.q ? searchResults(S.q) : weeksHtml()}</div>` + backupHtml();
   }
   function weeksHtml() {
     let h = '';
@@ -343,7 +396,7 @@
   function renderDetail() {
     const w = workouts.find(x => x.id === S.detailId);
     if (!w) { S.view = 'history'; return render(); }
-    $title.innerHTML = esc(prettyTitle(w.group)) + '<small>' + fmtDate(w.date, true) + '</small>';
+    $title.innerHTML = '<span class="ttl">' + (w.type === 'gym' ? ic('dumbbell') + ' ' : '') + esc(shortTitle(w.group)) + '</span><small>' + fmtDate(w.date, true) + (shortTitle(w.group) !== w.group.trim() ? ' · ' + esc(w.group.length > 60 ? w.group.slice(0, 58) + '…' : w.group) : '') + '</small>';
     $hdr.innerHTML = '<button class="hdrbtn" data-act="back-hist">‹ Volver</button>';
     let h = '';
     const reps = doneReps(w);
@@ -351,9 +404,9 @@
     else h += `<div class="stat"><div><b>${reps.length}</b><span>series hechas</span></div><div><b>${(meters(w) / 1000).toFixed(2).replace('.', ',')} km</b><span>volumen</span></div><div><b>${w.rpe || '—'}</b><span>RPE</span></div></div>`;
     { const gd = guessDur(w); if (w.rpe) h += `<div class="small muted" style="margin:-2px 2px 10px">Duración ${gd.est ? '≈' : ''}${gd.v} min · carga ${sessionLoad(w)} (min × RPE)</div>`; }
     if (w.weather || w.windFeel) h += `<div class="small muted" style="margin:-4px 2px 10px">${w.weather ? weatherLine(w.weather) : ''}${w.windFeel ? (w.weather ? ' · ' : '') + 'viento ' + esc(w.windFeel) : ''}</div>`;
-    else if (settings.loc) h += `<button class="addrep" data-act="addweather" style="margin:-6px 0 8px">🌦 Añadir el clima de ese día</button>`;
-    if ((w.pains || []).length) h += `<div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">${w.pains.map(z => `<span class="pill" style="color:var(--bad);border-color:var(--bad)">🩹 ${esc(z)}</span>`).join('')}</div>`;
-    sessionDrops(w).forEach(d => { h += `<div class="card small" style="border-color:var(--acc2)">⚠️ ${esc(d.part)}: tus ${d.dist} m cayeron un ${d.ch.toFixed(1).replace('.', ',')}% (de ${fmtT(d.first)} a ${fmtT(d.last)}). Más de un 3% suele indicar fatiga o salida demasiado rápida.</div>`; });
+    else if (settings.loc) h += `<button class="addrep" data-act="addweather" style="margin:-6px 0 8px">${ic('cloud')} Añadir el clima de ese día</button>`;
+    if ((w.pains || []).length) h += `<div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">${w.pains.map(z => `<span class="pill" style="color:var(--bad);border-color:var(--bad)">${ic('band')} ${esc(z)}</span>`).join('')}</div>`;
+    sessionDrops(w).forEach(d => { h += `<div class="card small" style="border-color:var(--acc2)">${ic('alert')} ${esc(d.part)}: tus ${d.dist} m cayeron un ${d.ch.toFixed(1).replace('.', ',')}% (de ${fmtT(d.first)} a ${fmtT(d.last)}). Más de un 3% suele indicar fatiga o salida demasiado rápida.</div>`; });
     if (w.comment) h += `<ul class="notes"><li>${esc(w.comment)}</li></ul>`;
     if (w.type === 'gym') h += gymDetailHtml(w);
     if (w.type === 'free') h += `<div class="card"><div class="small muted">Lo que me contaste</div><div>${esc(w.raw)}</div></div>`;
@@ -377,13 +430,13 @@
     });
     if (w.raw) h += `<details class="card"><summary>Mensaje original del entrenador</summary><div class="parttxt">${esc(w.raw)}</div></details>`;
     h += `<div class="row"><button class="btn grow" data-act="share">Enviar al entrenador</button><button class="btn grow" data-act="editw">Editar</button></div>
-      <button class="btn block" data-act="repeatw" style="margin-top:8px">🔁 Repetir este entreno hoy</button>
+      <button class="btn block" data-act="repeatw" style="margin-top:8px">${ic('repeat')} Repetir este entreno hoy</button>
       <button class="btn ghost block" data-act="delw" style="margin-top:8px;color:var(--bad)">Borrar entreno</button>`;
     $app.innerHTML = h;
   }
 
   function shareText(w) {
-    let t = prettyTitle(w.group) + ' — ' + fmtDate(w.date, true) + '\n';
+    let t = shortTitle(w.group) + ' — ' + fmtDate(w.date, true) + '\n';
     if (w.type === 'gym') t += gymShareText(w);
     w.parts.forEach(part => {
       let pt = '';
@@ -412,7 +465,7 @@
       });
       (w.lifts || []).forEach(l => l.sets.forEach(x => {
         const v = parseFloat(String(x.value).replace(',', '.')); if (x.status !== 'locked' || isNaN(v)) return;
-        const key = '🏋 ' + l.name; (per[key] = per[key] || { unit: 'kg', vals: [] }).vals.push(v);
+        const key = 'Fuerza · ' + l.name; (per[key] = per[key] || { unit: 'kg', vals: [] }).vals.push(v);
       }));
       Object.keys(per).forEach(k => (series[k] = series[k] || []).push({ date: w.date, id: w.id, group: w.group, unit: per[k].unit, dist: per[k].dist, vals: per[k].vals }));
     });
@@ -494,11 +547,8 @@
 
   function renderGymForm() {
     const w = draft.workout;
-    $title.innerHTML = '🏋 ' + esc(w.group.split(':')[0].trim()) + '<small>' + fmtDate(w.date) + (draft.editingId ? ' · editando' : '') + '</small>';
-    $hdr.innerHTML = `<button class="hdrbtn" data-act="theme" data-v="${document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'}" aria-label="Cambiar tema">${document.documentElement.getAttribute('data-theme') === 'light' ? '🌙' : '☀️'}</button><button class="hdrbtn" data-act="toggle-edit">${S.edit ? 'Hecho' : 'Editar'}</button>`;
-    const pr = progress(w);
-    let h = `<div class="sumbar"><span>${pr.done}/${pr.tot}</span><div class="bar"><i style="width:${pr.tot ? pr.done / pr.tot * 100 : 0}%"></i></div>
-      <input type="date" id="fdate" value="${esc(w.date)}" style="background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 6px;font-size:13px"></div>`;
+    formHeader(w);
+    let h = '';
     h += editBar();
     if (w.notes && w.notes.length) h += '<details class="card"><summary>Notas del entrenador (' + w.notes.length + ')</summary><ul class="notes" style="margin:0">' + w.notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></details>';
     if (w.lifts.length) {
@@ -509,7 +559,7 @@
         const pct = l.pct != null && l.pct !== '' ? l.pct : w.pct;
         h += `<div class="blk">`;
         const allDone = l.sets.length && l.sets.every(x => x.status !== 'pending');
-        h += S.edit ? `<input class="field" style="font-weight:800;margin-bottom:6px" data-act="gname" data-i="${i}" value="${esc(l.name)}">` : `<div class="row" style="justify-content:space-between"><b style="font-size:18px;${allDone ? 'text-decoration:line-through;color:var(--ok)' : ''}">${esc(l.name)}</b><span class="row" style="gap:6px"><button class="chip ${allDone ? 'on' : ''}" style="padding:6px 10px;font-size:13px" data-act="gall" data-i="${i}">${allDone ? '✓ hecho' : '☐ todo'}</button><button class="chip ${S.gEdit === i ? 'on' : ''}" style="padding:6px 10px;font-size:13px" data-act="gedit" data-i="${i}">✏️</button></span></div>`;
+        h += S.edit ? `<input class="field" style="font-weight:800;margin-bottom:6px" data-act="gname" data-i="${i}" value="${esc(l.name)}">` : `<div class="row" style="justify-content:space-between"><b style="font-size:18px;${allDone ? 'text-decoration:line-through;color:var(--ok)' : ''}">${esc(l.name)}</b><span class="row" style="gap:6px"><button class="chip ${allDone ? 'on' : ''}" style="padding:6px 10px;font-size:13px" data-act="gall" data-i="${i}">${allDone ? ic('check') + ' hecho' : ic('square') + ' todo'}</button><button class="chip ${S.gEdit === i ? 'on' : ''}" style="padding:6px 10px;font-size:13px" data-act="gedit" data-i="${i}" aria-label="Editar series" style="display:inline-flex;align-items:center;justify-content:center;width:38px;padding:6px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button></span></div>`;
         if (e && e.rm) h += `<div class="small muted" style="margin:2px 0 4px">RM${nk(ref) !== nk(l.name) ? ' de ' + esc(e.name) : ''}: ${fmtKg(e.rm)} kg → ${pct || '?'}% = <b style="color:var(--txt)">${tg != null ? fmtKg(tg) + ' kg' : '—'}</b> <button class="addrep" style="padding:0 0 0 6px" data-act="grm" data-i="${i}">cambiar RM</button></div>`;
         else h += `<button class="addrep" data-act="grm" data-i="${i}">+ Poner mi RM de ${esc(e ? e.name : ref)}</button>`;
         if (S.edit) {
@@ -517,7 +567,7 @@
             % propio <input class="field" style="width:64px;padding:6px" inputmode="decimal" data-act="glpct" data-i="${i}" value="${esc(l.pct == null ? '' : l.pct)}" placeholder="${esc(w.pct || '')}"></div>`;
         }
         if (l.detail) h += `<div class="parttxt clamp" data-act="expand">${esc(l.detail)}</div>`;
-        if (S.gEdit === i) h += `<div class="tiny" style="color:var(--acc2);margin-top:6px">✏️ Toca una serie para cambiar el peso o las repeticiones, o marcarla como no hecha.</div>`;
+        if (S.gEdit === i) h += `<div class="tiny" style="color:var(--acc2);margin-top:6px">${ic('pen')} Toca una serie para cambiar el peso o las repeticiones, o marcarla como no hecha.</div>`;
         const groups = []; l.sets.forEach((x, j) => { const g = groups.find(q => q.n === x.n); if (g) g.js.push(j); else groups.push({ n: x.n, js: [j] }); });
         h += `<div class="glist">`;
         groups.forEach(g => {
@@ -537,7 +587,7 @@
         h += `</div>`;
       });
       if (S.edit) h += `<button class="addrep" data-act="gaddlift">+ Añadir ejercicio de fuerza</button>`;
-      h += `<p class="tiny muted">Toca una serie para tacharla (✓). Si hiciste otro peso u otras repeticiones, pulsa ✏️ en el ejercicio y luego la serie.</p></div>`;
+      h += `<p class="tiny muted">Toca una serie para tacharla (✓). Si hiciste otro peso u otras repeticiones, pulsa ${ic('pen')} en el ejercicio y luego la serie.</p></div>`;
     }
     if (w.applied.length) {
       h += `<div class="part"><h3>Ejercicios aplicados</h3>`;
@@ -685,7 +735,7 @@
 
   function renderCalc() {
     $title.innerHTML = 'Calculadora<small>Ritmos y gimnasio</small>';
-    let h = `<div class="chips"><button class="chip ${S.calcTab === 'pace' ? 'on' : ''}" data-act="ctab" data-k="pace">⏱ Ritmos</button><button class="chip ${S.calcTab === 'rm' ? 'on' : ''}" data-act="ctab" data-k="rm">🏋 Gimnasio (RM)</button></div>`;
+    let h = `<div class="chips"><button class="chip ${S.calcTab === 'pace' ? 'on' : ''}" data-act="ctab" data-k="pace">${ic('clock')} Ritmos</button><button class="chip ${S.calcTab === 'rm' ? 'on' : ''}" data-act="ctab" data-k="rm">${ic('dumbbell')} Gimnasio (RM)</button></div>`;
     if (S.calcTab === 'pace') {
       h += `<div class="card">
         <div class="chips"><button class="chip ${calc.mode === 't2p' ? 'on' : ''}" data-act="cmode" data-k="t2p">Tengo el tiempo → ritmo</button><button class="chip ${calc.mode === 'p2t' ? 'on' : ''}" data-act="cmode" data-k="p2t">Tengo el ritmo → tiempo</button></div>
@@ -707,7 +757,7 @@
         <div class="grow"><label class="small muted">Repeticiones</label><input class="field" id="c-r" inputmode="numeric" value="${esc(calc.r)}" placeholder="5" style="margin-top:4px"></div></div>
         </div><div id="c-res">${rmResult()}</div>`;
       h += `<div class="card"><div class="row" style="justify-content:space-between"><b>Mis RMs</b><span class="small muted">Redondeo <select id="c-round" class="field" style="width:auto;padding:4px 6px">${[0.5, 1, 1.25, 2.5].map(r => `<option value="${r}" ${+rms.round === r ? 'selected' : ''}>${String(r).replace('.', ',')} kg</option>`).join('')}</select></span></div>
-        <table class="tbl" style="margin-top:8px">${rms.list.map(e => `<tr><td>${esc(e.name)}<div class="tiny muted">${e.date ? fmtDate(e.date) : 'sin RM'}</div></td><td class="r"><b>${e.rm ? fmtKg(e.rm) + ' kg' : '—'}</b></td><td class="r" style="white-space:nowrap"><button class="ib" style="display:inline-flex;width:36px;height:36px" data-act="rmedit" data-id="${e.id}">✏️</button> <button class="ib del" style="display:inline-flex;width:36px;height:36px" data-act="rmdel" data-id="${e.id}">${ICON.trash}</button></td></tr>`).join('')}</table>
+        <table class="tbl" style="margin-top:8px">${rms.list.map(e => `<tr><td>${esc(e.name)}<div class="tiny muted">${e.date ? fmtDate(e.date) : 'sin RM'}</div></td><td class="r"><b>${e.rm ? fmtKg(e.rm) + ' kg' : '—'}</b></td><td class="r" style="white-space:nowrap"><button class="ib" style="display:inline-flex;width:36px;height:36px" data-act="rmedit" data-id="${e.id}">${ic('pen')}</button> <button class="ib del" style="display:inline-flex;width:36px;height:36px" data-act="rmdel" data-id="${e.id}">${ICON.trash}</button></td></tr>`).join('')}</table>
         <button class="addrep" data-act="rmadd">+ Añadir ejercicio</button>
         <p class="tiny muted">Los entrenos de gimnasio usan estos RMs para calcular tu peso de cada serie según el % que pida el entrenador.</p></div>`;
     }
@@ -792,10 +842,10 @@
     const th = settings.theme || 'dark';
     const loc = settings.loc;
     $app.innerHTML = `<div class="card"><b>Clima automático</b><p class="small muted" style="margin:4px 0 8px">Pon la ciudad donde entrenas y cada entreno guardará la temperatura y el viento de ese día (gratis, servicio Open-Meteo).</p>
-      ${loc ? `<div class="small" style="margin-bottom:8px">📍 <b>${esc(loc.name)}</b> <button class="addrep" style="color:var(--bad);padding:0 0 0 8px" data-act="delloc">quitar</button></div>` : ''}
+      ${loc ? `<div class="small" style="margin-bottom:8px">${ic('pin')} <b>${esc(loc.name)}</b> <button class="addrep" style="color:var(--bad);padding:0 0 0 8px" data-act="delloc">quitar</button></div>` : ''}
       <div class="row"><input class="field grow" id="loc-q" placeholder="Ciudad (ej. Sevilla)" autocomplete="off"><button class="btn" data-act="setloc">Buscar</button></div>
-      <button class="addrep" data-act="geoloc">📍 Usar mi ubicación actual</button></div>
-      <div class="card"><b>Apariencia</b><div class="chips" style="margin:8px 0 0">${[['dark', '🌙 Oscuro'], ['light', '☀️ Claro (pista)'], ['auto', 'Automático']].map(([v, l]) => `<button class="chip ${th === v ? 'on' : ''}" data-act="theme" data-v="${v}">${l}</button>`).join('')}</div></div>
+      <button class="addrep" data-act="geoloc">${ic('pin')} Usar mi ubicación actual</button></div>
+      <div class="card"><b>Apariencia</b><div class="chips" style="margin:8px 0 0">${[['auto', 'auto', 'Automático'], ['light', 'sun', 'Claro'], ['dark', 'moon', 'Oscuro']].map(([v, i, l]) => `<button class="chip ${th === v ? 'on' : ''}" data-act="theme" data-v="${v}">${ic(i)} ${l}</button>`).join('')}</div></div>
       <div class="card"><b>Leer fotos con IA (Claude)</b>
       <p class="small muted">Para pasar a texto las fotos de la pizarra o la libreta, la app usa Claude, la IA de Anthropic. Necesitas una clave de API propia: créala en <b>console.anthropic.com</b> → API Keys y pégala aquí. Cada foto cuesta unos 2-4 céntimos y se cobra en tu cuenta de Anthropic. Te recomiendo ponerle un límite de gasto mensual en la consola.</p>
       <p class="small muted">La clave se guarda solo en este móvil y únicamente se envía a Anthropic al leer una foto.</p>
@@ -808,10 +858,10 @@
 
   function ocrStatusHtml() {
     const o = S.ocr; if (!o) return '';
-    if (o.state === 'nokey') return `<div class="card small" style="margin-top:10px;border-color:var(--acc)">Para leer fotos automáticamente dentro de la app hace falta una clave de API de pago (en <button class="addrep" style="padding:0" data-act="settings">Ajustes</button>).<br><br><b>Sin coste extra:</b> usa la app de Claude de tu plan con el botón "📋 Copiar instrucciones para Claude" de abajo.<br><br><b>Truco del iPhone:</b> abre la foto en Fotos, mantén pulsado el texto → Seleccionar todo → Copiar, y pégalo aquí.</div>`;
-    if (o.state === 'busy') return `<div class="card small" style="margin-top:10px">⏳ Leyendo foto ${o.i} de ${o.n}… (unos segundos)</div>`;
+    if (o.state === 'nokey') return `<div class="card small" style="margin-top:10px;border-color:var(--acc)">Para leer fotos automáticamente dentro de la app hace falta una clave de API de pago (en <button class="addrep" style="padding:0" data-act="settings">Ajustes</button>).<br><br><b>Sin coste extra:</b> usa la app de Claude de tu plan con el botón "Copiar instrucciones para Claude" de abajo.<br><br><b>Truco del iPhone:</b> abre la foto en Fotos, mantén pulsado el texto → Seleccionar todo → Copiar, y pégalo aquí.</div>`;
+    if (o.state === 'busy') return `<div class="card small" style="margin-top:10px">${ic('clock')} Leyendo foto ${o.i} de ${o.n}… (unos segundos)</div>`;
     if (o.state === 'done') return `<div class="card small" style="margin-top:10px;border-color:var(--ok)">✓ Texto de ${o.n} foto${o.n > 1 ? 's' : ''} añadido. Revísalo, pega debajo las aclaraciones del entrenador y pulsa <b>Analizar</b>.</div>`;
-    if (o.state === 'error') return `<div class="card small" style="margin-top:10px;border-color:var(--bad)">⚠️ ${esc(o.msg)}</div>`;
+    if (o.state === 'error') return `<div class="card small" style="margin-top:10px;border-color:var(--bad)">${ic('alert')} ${esc(o.msg)}</div>`;
     return '';
   }
   function setOcr(o) { S.ocr = o; const el = document.getElementById('ocrstatus'); if (el) el.innerHTML = ocrStatusHtml(); }
@@ -998,7 +1048,7 @@
     const rR = mean(workouts.filter(w => inWin(w, 0, 20) && w.rpe).map(w => w.rpe)), rB = mean(workouts.filter(w => inWin(w, 21, 62) && w.rpe).map(w => w.rpe));
     if (rR && rB) {
       const d = rB - rR;
-      parts.push({ name: 'Esfuerzo', w: 20, score: clamp(50 + d * 12 + (ch || 0) * 4), txt: `RPE medio ${rR.toFixed(1).replace('.', ',')} frente a ${rB.toFixed(1).replace('.', ',')} antes${ch != null ? (d >= 0 && ch >= 0 ? ': más rápido con menos o igual esfuerzo 👌' : d < 0 && ch > 0 ? ': más rápido pero costando más' : '') : ''}.` });
+      parts.push({ name: 'Esfuerzo', w: 20, score: clamp(50 + d * 12 + (ch || 0) * 4), txt: `RPE medio ${rR.toFixed(1).replace('.', ',')} frente a ${rB.toFixed(1).replace('.', ',')} antes${ch != null ? (d >= 0 && ch >= 0 ? ': más rápido con menos o igual esfuerzo' : d < 0 && ch > 0 ? ': más rápido pero costando más' : '') : ''}.` });
     } else parts.push({ name: 'Esfuerzo', w: 20, score: 50, txt: 'Apunta el RPE al guardar para que cuente.', nodata: true });
     let tot = 0, done = 0;
     workouts.filter(w => inWin(w, 0, 27)).forEach(w => {
@@ -1071,7 +1121,7 @@
   }
   function micFallback() {
     S.listening = false;
-    toast('Usa el micro del teclado: toca el cuadro y pulsa 🎤 abajo a la derecha del teclado');
+    toast('Usa el micro del teclado: toca el cuadro y pulsa el micrófono abajo a la derecha del teclado');
     const t = document.getElementById('quick'); if (t) t.focus();
   }
 
@@ -1167,7 +1217,7 @@
     const pc = painCounts(28);
     Object.keys(pc).filter(z => pc[z] >= 3).forEach(z => ws.push(`Molestia en ${z.toLowerCase()} apuntada ${pc[z]} veces en 4 semanas. No lo dejes pasar.`));
     if (!ws.length) return '';
-    return `<div class="card" style="border-color:var(--bad)"><b>⚠️ Señales a vigilar</b>${ws.map(x => `<div class="small" style="margin-top:8px">${esc(x)}</div>`).join('')}</div>`;
+    return `<div class="card" style="border-color:var(--bad)"><b>${ic('alert')} Señales a vigilar</b>${ws.map(x => `<div class="small" style="margin-top:8px">${esc(x)}</div>`).join('')}</div>`;
   }
   function painCounts(days) {
     const ref = parseISO(todayISO()); const c = {};
@@ -1198,7 +1248,7 @@
     else {
       h += '<table class="tbl">' + list.map(p => {
         const est = pbEstimate(p);
-        return `<tr><td><b>${p.dist} m</b><div class="tiny muted">${p.date ? fmtDate(p.date, true) : ''}</div></td><td class="r"><b style="font-size:17px">${fmtT(p.time).replace('.', ',')}</b>${est ? `<div class="tiny" style="color:var(--info)">ahora ≈ ${fmtT(Math.round(est * 10) / 10).replace('.', ',')}</div>` : ''}</td><td class="r" style="white-space:nowrap"><button class="ib" style="display:inline-flex;width:34px;height:34px" data-act="pbedit" data-id="${p.id}">✏️</button> <button class="ib del" style="display:inline-flex;width:34px;height:34px" data-act="pbdel" data-id="${p.id}">${ICON.trash}</button></td></tr>`;
+        return `<tr><td><b>${p.dist} m</b><div class="tiny muted">${p.date ? fmtDate(p.date, true) : ''}</div></td><td class="r"><b style="font-size:17px">${fmtT(p.time).replace('.', ',')}</b>${est ? `<div class="tiny" style="color:var(--info)">ahora ≈ ${fmtT(Math.round(est * 10) / 10).replace('.', ',')}</div>` : ''}</td><td class="r" style="white-space:nowrap"><button class="ib" style="display:inline-flex;width:34px;height:34px" data-act="pbedit" data-id="${p.id}">${ic('pen')}</button> <button class="ib del" style="display:inline-flex;width:34px;height:34px" data-act="pbdel" data-id="${p.id}">${ICON.trash}</button></td></tr>`;
       }).join('') + '</table>';
       h += `<p class="tiny muted">"Ahora ≈" compara tu ritmo de series de las últimas 3 semanas con el que tenías en las 6 semanas antes de hacer esa marca. Es orientativo: depende del tipo de series de cada momento.</p>`;
     }
@@ -1227,10 +1277,10 @@
 
   // ---------- tema claro / oscuro ----------
   function applyTheme() {
-    const t = settings.theme || 'dark';
+    const t = S.themeOverride || settings.theme || 'auto';
     const dark = t === 'auto' ? !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) : t === 'dark';
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', dark ? '#0b0d12' : '#f3f4f7');
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', dark ? '#000000' : '#f2f2f7');
   }
 
   // ---------- repetir entreno ----------
@@ -1254,7 +1304,7 @@
   }
   function woCard(w) {
     const sums = (w.type === 'free' ? '<div>' + esc(w.raw.length > 110 ? w.raw.slice(0, 108) + '…' : w.raw) + '</div>' : '') + gymSummary(w) + w.parts.map(p => { const s = partSummary(p); return s ? '<div>' + esc(p.title) + ': ' + esc(s) + '</div>' : ''; }).join('');
-    return `<button class="wo" data-act="open" data-id="${w.id}"><div class="d">${fmtDate(w.date)}${w.rpe ? ' · RPE ' + w.rpe : ''}${w.weather ? ' · ' + esc(weatherShort(w.weather)) : ''}</div><div class="g">${w.type === 'gym' ? '🏋 ' : ''}${esc(w.type === 'gym' ? w.group : prettyTitle(w.group))}</div><div class="s">${sums || 'Sin tiempos'}</div></button>`;
+    return `<button class="wo" data-act="open" data-id="${w.id}"><div class="d">${fmtDate(w.date)}${w.rpe ? ' · RPE ' + w.rpe : ''}${w.weather ? ' · ' + esc(weatherShort(w.weather)) : ''}</div><div class="g">${w.type === 'gym' ? ic('dumbbell') + ' ' : ''}${esc(shortTitle(w.group))}</div><div class="s">${sums || 'Sin tiempos'}</div></button>`;
   }
   function searchResults(q) {
     const terms = nk(q).split(' ').filter(Boolean);
@@ -1264,12 +1314,12 @@
   }
 
   // ---------- clima (Open-Meteo, gratis y sin clave) ----------
-  const WCODE = c => c == null ? '' : c === 0 ? '☀️ despejado' : c <= 3 ? '⛅ nuboso' : c <= 48 ? '🌫 niebla' : c <= 57 ? '🌦 llovizna' : c <= 67 ? '🌧 lluvia' : c <= 77 ? '🌨 nieve' : c <= 82 ? '🌧 chubascos' : '⛈ tormenta';
+  const WCODE = c => c == null ? '' : c === 0 ? 'Despejado' : c <= 3 ? 'Nuboso' : c <= 48 ? 'Niebla' : c <= 57 ? 'Llovizna' : c <= 67 ? 'Lluvia' : c <= 77 ? 'Nieve' : c <= 82 ? 'Chubascos' : 'Tormenta';
   const COMPASS = d => ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(((d % 360) + 360) % 360 / 45) % 8];
-  function weatherShort(x) { return x ? Math.round(x.t) + '° · 💨' + Math.round(x.wind) + ' km/h' : ''; }
+  function weatherShort(x) { return x ? Math.round(x.t) + '° · viento ' + Math.round(x.wind) + ' km/h' : ''; }
   function weatherLine(x) {
     if (!x) return '';
-    return `${WCODE(x.code)} · 🌡 ${Math.round(x.t)}° · 💨 ${Math.round(x.wind)} km/h ${x.dir != null ? COMPASS(x.dir) : ''}${x.gust ? ' (rachas ' + Math.round(x.gust) + ')' : ''}${x.rain ? ' · ' + x.rain.toFixed(1).replace('.', ',') + ' mm' : ''}${x.place ? ' · ' + esc(x.place) : ''}`;
+    return `${ic('cloud')} ${WCODE(x.code)} · ${Math.round(x.t)}° · ${ic('wind')} ${Math.round(x.wind)} km/h ${x.dir != null ? COMPASS(x.dir) : ''}${x.gust ? ' (rachas ' + Math.round(x.gust) + ')' : ''}${x.rain ? ' · ' + x.rain.toFixed(1).replace('.', ',') + ' mm' : ''}${x.place ? ' · ' + esc(x.place) : ''}`;
   }
   async function fetchWeather(lat, lon, dateISO, hour) {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,weather_code&timezone=auto&start_date=${dateISO}&end_date=${dateISO}`;
@@ -1317,7 +1367,7 @@
     const c = nextComp(); if (!c) return '';
     const d = daysFromToday(c.date); if (compact && d > 60) return '';
     const taper = d <= 14;
-    return `<button class="opt" data-act="compopen" data-id="${c.id}" style="border-color:var(--acc)"><div class="row" style="justify-content:space-between"><b style="font-size:16px">🏁 ${esc(c.name || 'Competición')}</b><span class="pill acc">${esc(c.priority || 'B')}</span></div>
+    return `<button class="opt" data-act="compopen" data-id="${c.id}" style="border-color:var(--acc)"><div class="row" style="justify-content:space-between"><b style="font-size:16px">${ic('flag')} ${esc(c.name || 'Competición')}</b><span class="pill acc">${esc(c.priority || 'B')}</span></div>
       <div class="small">${fmtDate(c.date, true)}${c.place ? ' · ' + esc(c.place) : ''}</div>
       <div style="font-weight:800;font-size:18px;margin-top:4px">${countdownTxt(c)}</div>
       ${taper ? `<div class="small" style="color:var(--acc2);margin-top:4px">Puesta a punto: menos volumen, mantener la intensidad, dormir bien.</div>` : ''}
@@ -1379,7 +1429,7 @@
       const sec = parseTime(String(e.resultado).replace(/(\d+),(\d{2}),(\d+)/, '$1:$2.$3'), dist); if (!sec) return;
       const pb = pbs.filter(p => p.dist === dist).sort((a, b) => a.time - b.time)[0];
       if (!pb || sec < pb.time) {
-        if (confirm(`🎉 ${e.resultado} en ${dist} m ${pb ? 'mejora tu marca (' + fmtT(pb.time).replace('.', ',') + ')' : 'es tu primera marca apuntada en esa distancia'}. ¿Guardarla en Mis marcas?`)) {
+        if (confirm(`¡Enhorabuena! ${e.resultado} en ${dist} m ${pb ? 'mejora tu marca (' + fmtT(pb.time).replace('.', ',') + ')' : 'es tu primera marca apuntada en esa distancia'}. ¿Guardarla en Mis marcas?`)) {
           if (pb) Object.assign(pb, { time: sec, date: c.date }); else pbs.push({ id: uid(), dist, time: sec, date: c.date });
           save(LS_PB, pbs);
         }
@@ -1422,7 +1472,7 @@
     h += `<div class="card"><b>Sesiones</b>`;
     ws.forEach(w => {
       const s = shareText(w).split('\n').slice(1).join('\n').trim();
-      h += `<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px;break-inside:avoid"><div class="small"><b>${fmtDate(w.date)}</b> · ${esc(w.type === 'gym' ? w.group : prettyTitle(w.group))}${w.rpe ? ' · RPE ' + w.rpe : ''}${(w.pains || []).length ? ' · 🩹 ' + esc(w.pains.join(', ')) : ''}${w.weather ? ' · ' + esc(weatherShort(w.weather)) : ''}</div><div class="tiny" style="white-space:pre-line">${esc(s || (w.type === 'free' ? w.raw : ''))}</div></div>`;
+      h += `<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px;break-inside:avoid"><div class="small"><b>${fmtDate(w.date)}</b> · ${esc(shortTitle(w.group))}${w.rpe ? ' · RPE ' + w.rpe : ''}${(w.pains || []).length ? ' · ' + ic('band') + ' ' + esc(w.pains.join(', ')) : ''}${w.weather ? ' · ' + esc(weatherShort(w.weather)) : ''}</div><div class="tiny" style="white-space:pre-line">${esc(s || (w.type === 'free' ? w.raw : ''))}</div></div>`;
     });
     h += `</div>`;
     const cs = comps.filter(c => c.date >= a && c.date <= b);
@@ -1430,7 +1480,7 @@
     if (pbs.length) h += `<div class="card"><b>Marcas personales</b><div class="small">${pbs.slice().sort((x, y) => x.dist - y.dist).map(p => p.dist + ' m: ' + fmtT(p.time).replace('.', ',')).join(' · ')}</div></div>`;
     const pc = {}; ws.forEach(w => (w.pains || []).forEach(z => { pc[z] = (pc[z] || 0) + 1; }));
     if (Object.keys(pc).length) h += `<div class="card"><b>Molestias</b><div class="small">${Object.keys(pc).map(z => z + ' (' + pc[z] + ')').join(' · ')}</div></div>`;
-    h += `<div class="row noprint"><button class="btn pri grow" data-act="repprint">📄 Guardar PDF</button><button class="btn grow" data-act="repshare">Compartir texto</button></div>
+    h += `<div class="row noprint"><button class="btn pri grow" data-act="repprint">${ic('doc')} Guardar PDF</button><button class="btn grow" data-act="repshare">Compartir texto</button></div>
       <p class="tiny muted noprint">"Guardar PDF" abre la hoja de impresión del iPhone: pulsa Compartir (arriba) → Guardar en Archivos o envíalo por WhatsApp.</p>`;
     $app.innerHTML = h;
   }
@@ -1511,12 +1561,12 @@
       case 'addweather': { const w = workouts.find(x => x.id === S.detailId); if (w) { const dd = daysFromToday(w.date); if (dd < -90) toast('Solo hay datos de los últimos 3 meses'); else { toast('Buscando el clima…'); addWeatherToWorkout(w.id); } } break; }
       case 'setloc': {
         const q = (document.getElementById('loc-q').value || '').trim(); if (!q) break;
-        geocode(q).then(g => { if (!g) { toast('No encuentro esa ciudad'); return; } settings.loc = g; save(LS_SET, settings); toast('📍 ' + g.name); render(); }).catch(() => toast('Sin conexión'));
+        geocode(q).then(g => { if (!g) { toast('No encuentro esa ciudad'); return; } settings.loc = g; save(LS_SET, settings); toast('Ubicación: ' + g.name); render(); }).catch(() => toast('Sin conexión'));
         break;
       }
       case 'geoloc':
         if (!navigator.geolocation) { toast('Tu móvil no da la ubicación'); break; }
-        navigator.geolocation.getCurrentPosition(pos => { settings.loc = { lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3), name: 'Mi ubicación' }; save(LS_SET, settings); toast('📍 Ubicación guardada'); render(); }, () => toast('No se pudo obtener la ubicación'), { timeout: 10000 });
+        navigator.geolocation.getCurrentPosition(pos => { settings.loc = { lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3), name: 'Mi ubicación' }; save(LS_SET, settings); toast('Ubicación guardada'); render(); }, () => toast('No se pudo obtener la ubicación'), { timeout: 10000 });
         break;
       case 'delloc': delete settings.loc; save(LS_SET, settings); render(); break;
       case 'ptarget': if (setPartTarget(W.parts[+el.dataset.p])) { persistDraft(); render(); } break;
@@ -1530,7 +1580,8 @@
       case 'pbadd': if (askPB(null)) render(); break;
       case 'pbedit': { const pb = pbs.find(x => x.id === el.dataset.id); if (pb && askPB(pb)) render(); break; }
       case 'pbdel': if (confirm('¿Borrar esta marca?')) { pbs = pbs.filter(x => x.id !== el.dataset.id); save(LS_PB, pbs); render(); } break;
-      case 'theme': settings.theme = el.dataset.v; save(LS_SET, settings); applyTheme(); render(); break;
+      case 'theme': settings.theme = el.dataset.v; S.themeOverride = null; save(LS_SET, settings); applyTheme(); render(); break;
+      case 'qtheme': S.themeOverride = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'; applyTheme(); render(); break;
       case 'wtag': S.tagWeek = S.tagWeek === el.dataset.k ? null : el.dataset.k; render(); break;
       case 'setwtag': { const k = el.dataset.k; if (el.dataset.t) weekTags[k] = el.dataset.t; else delete weekTags[k]; save(LS_WK, weekTags); S.tagWeek = null; render(); break; }
       case 'mic': toggleMic(); break;
@@ -1642,14 +1693,19 @@
     } else if (a === 'edittitle') { draft.workout.parts[+el.dataset.p].title = el.value; persistDraft();
     } else if (a === 'editrest') { const { rep } = getRep(el); rep.rest = el.value; persistDraft(); }
   });
-  $app.addEventListener('change', e => {
+  const onChange = e => {
     const el = e.target;
     if (el.id === 'date') { draft.date = el.value || todayISO(); persistDraft(); render(); }
     if (el.id === 'fdate') { draft.workout.date = el.value || draft.workout.date; draft.date = draft.workout.date; persistDraft(); render(); }
     if (el.id === 'inclCommon') { draft.includeCommon = el.checked; persistDraft(); }
     if (S.compDraft && (el.id === 'cf-date' || el.id === 'cf-venue')) { S.compDraft[el.id.slice(3)] = el.value; if (el.id === 'cf-date') render(); }
     gymChange(el); calcChange(el);
-  });
+  };
+  $app.addEventListener('change', onChange);
+  document.querySelector('header').addEventListener('change', onChange);
+  // cabecera que se compacta al hacer scroll
+  let ticking = false;
+  window.addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { document.body.classList.toggle('scrolled', window.scrollY > 24); ticking = false; }); }, { passive: true });
   $app.addEventListener('keydown', e => {
     const el = e.target;
     if (el.dataset && el.dataset.act === 'gval' && e.key === 'Enter') { e.preventDefault(); gymLock(el); return; }
