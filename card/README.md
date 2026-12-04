@@ -50,7 +50,7 @@ Botón **CV** junto a "Guardar contacto": abre una vista previa y deja descargar
 
 ```bash
 cd card/cv/source
-node render.js "$PWD" /tmp/cv en es fr      # deja cv-XX.pdf y cv-XX.png en /tmp/cv
+node render.js "$PWD" /tmp/cv en es fr      # deja cv-XX.pdf y cv-XX.png en /tmp/cv (el PDF sale con fondo plano, sin rectángulos)
 ```
 
   Luego copia los PDF a `cv/` con su nombre y convierte los PNG a `.webp`.

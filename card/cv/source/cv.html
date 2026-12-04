@@ -130,7 +130,26 @@ li strong, .note strong { font-weight: 500; color: #121a33; }
 .mini p strong { font-weight: 500; color: #121a33; }
 .mini p + p { margin-top: 3px; }
 .mini .block + .block { margin-top: 14px; }
+
+/* ── PDF sin transparencias ──
+   bake: solo el fondo (sombras, foto, paneles), sin texto → se guarda como imagen plana
+   flat: el texto real encima de esa imagen, sin sombras ni fondos semitransparentes */
+html.bake body * { color: transparent !important; }
+html.bake .contact .soc span { color: transparent !important; }
+html.flat body { background: var(--bake) 0 0 / 794px 1123px no-repeat !important; }
+html.flat .photo, html.flat .panel { visibility: hidden; }
+html.flat .pill, html.flat .contact, html.flat .badge { background: none !important; box-shadow: none !important; }
+html.flat .contact .sep, html.flat .cols::before, html.flat li::before { visibility: hidden; }
+html.flat .job + .job { border-top-color: transparent; }
 </style>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var mode = q.get("mode");
+    if (mode === "bake" || mode === "flat") document.documentElement.classList.add(mode);
+    if (mode === "flat") document.documentElement.style.setProperty("--bake", "url(" + JSON.stringify(q.get("bg")) + ")");
+  })();
+</script>
 </head>
 <body>
 <div id="root"></div>
@@ -150,7 +169,7 @@ const T = {
     ],
     jobs: [
       { org: "AbroadLink Translations", date: "Oct 2026 – Present", current: true,
-        role: "Digital Marketing & AI Content Specialist · Internship",
+        role: "Digital Marketing & AI Content Specialist",
         items: [
           "<strong>AI video</strong> for 4 YouTube channels and 2 LinkedIn pages in 6 languages: 25–30 videos and Shorts a week",
           "Automated pipeline (blog → video → Shorts) built with <strong>Claude Code</strong>, HeyGen and DaVinci Resolve",
@@ -209,7 +228,7 @@ const T = {
     ],
     jobs: [
       { org: "AbroadLink Translations", date: "Oct 2026 – Actualidad", current: true,
-        role: "Digital Marketing & AI Content Specialist · Prácticas",
+        role: "Digital Marketing & AI Content Specialist",
         items: [
           "<strong>Vídeo con IA</strong> para 4 canales de YouTube y 2 de LinkedIn en 6 idiomas: 25-30 vídeos y Shorts a la semana",
           "Producción automatizada (blog → vídeo → Shorts) creada con <strong>Claude Code</strong>, HeyGen y DaVinci Resolve",
@@ -268,7 +287,7 @@ const T = {
     ],
     jobs: [
       { org: "AbroadLink Translations", date: "Oct. 2026 – Aujourd’hui", current: true,
-        role: "Digital Marketing & AI Content Specialist · Stage",
+        role: "Digital Marketing & AI Content Specialist",
         items: [
           "<strong>Vidéo IA</strong> pour 4 chaînes YouTube et 2 pages LinkedIn en 6 langues : 25 à 30 vidéos et Shorts par semaine",
           "Production automatisée (blog → vidéo → Shorts) créée avec <strong>Claude Code</strong>, HeyGen et DaVinci Resolve",
