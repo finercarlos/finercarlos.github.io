@@ -7,6 +7,29 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ───────────── Idioma ───────────── */
+  // ?lang=es|en|fr  →  lo que eligió el visitante  →  idioma del dispositivo
+  // (español → es, francés → fr, cualquier otro → en)
+  const I18N = window.CARD_I18N || {};
+  const LANGS = ["es", "en", "fr"];
+  function pickLang() {
+    const q = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
+    if (LANGS.includes(q)) return q;
+    try {
+      const saved = localStorage.getItem("card-lang");
+      if (LANGS.includes(saved)) return saved;
+    } catch { /* modo privado */ }
+    const dev = String((navigator.languages && navigator.languages[0]) || navigator.language || "en").toLowerCase();
+    if (dev.startsWith("es")) return "es";
+    if (dev.startsWith("fr")) return "fr";
+    return "en";
+  }
+  let lang = pickLang();
+  // texto de config.js: "texto" o { en, es, fr }
+  const tr = (v) => (v && typeof v === "object" && !Array.isArray(v)) ? (v[lang] ?? v.en ?? "") : (v ?? "");
+  // texto de la interfaz (i18n.js)
+  const t = (k) => (I18N[lang] && I18N[lang][k]) ?? (I18N.en && I18N.en[k]) ?? k;
+
   const pageUrl = (C.url && C.url.trim()) || location.href.split("#")[0].split("?")[0];
   const initials = (C.name || "")
     .split(/\s+/).filter(Boolean).slice(0, 2)
@@ -32,7 +55,6 @@
   /* ───────────── Datos en la página ───────────── */
   if (C.name) document.title = C.name;
   $$("[data-bind]").forEach(el => { el.textContent = C[el.dataset.bind] || ""; });
-  $("#year").textContent = new Date().getFullYear();
 
   $$(".avatar-img").forEach(wrap => {
     const img = $("img", wrap);
@@ -55,12 +77,25 @@
   };
   const labelFor = (c) => c.label || String(c.value).replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
-  // puestos y estudios
   const rolesEl = $("#roles");
+  const list = $("#contacts");
+  const wa = $("#wa");
+
+  function renderTexts() {
+  document.documentElement.lang = lang;
+
+  // textos fijos de la página: data-i18n (texto), data-i18n-aria, data-i18n-title
+  $$("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $$("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+  $$("[data-i18n-title]").forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+
+  // puestos y estudios
+  rolesEl.textContent = "";
   (C.roles || []).forEach(r => {
     const li = document.createElement("li");
     li.innerHTML = `<span class="ic">${svg(r.icon)}</span><div><p class="role-title"></p><p class="role-org"></p></div>`;
-    $(".role-title", li).textContent = r.title || "";
+    $(".role-title", li).textContent = tr(r.title);
     const org = $(".role-org", li);
     (r.orgs || []).forEach((o, i) => {
       if (i) org.insertAdjacentHTML("beforeend", ' <span class="plus">+</span> ');
@@ -71,10 +106,10 @@
     });
     rolesEl.appendChild(li);
   });
-  if (!rolesEl.children.length) rolesEl.remove();
+  rolesEl.hidden = !rolesEl.children.length;
 
   // botones de contacto
-  const list = $("#contacts");
+  list.textContent = "";
   const contacts = C.contacts || [];
   list.style.setProperty("--n", Math.min(contacts.length, 4) || 1);
   contacts.forEach(c => {
@@ -83,21 +118,35 @@
     a.href = hrefFor(c);
     if (/^https?:/.test(a.href)) { a.target = "_blank"; a.rel = "noopener"; }
     a.title = labelFor(c);
-    a.setAttribute("aria-label", `${c.short || c.type}: ${labelFor(c)}`);
+    a.setAttribute("aria-label", `${tr(c.short) || c.type}: ${labelFor(c)}`);
     a.innerHTML = `${svg(c.type)}<span></span>`;
-    $("span", a).textContent = c.short || labelFor(c);
+    $("span", a).textContent = tr(c.short) || labelFor(c);
     li.appendChild(a);
     list.appendChild(li);
   });
 
   // WhatsApp
-  const wa = $("#wa");
   if (C.whatsapp) {
+    const txt = tr(C.whatsappText);
     wa.href = "https://wa.me/" + String(C.whatsapp).replace(/\D/g, "") +
-      (C.whatsappText ? "?text=" + encodeURIComponent(C.whatsappText) : "");
+      (txt ? "?text=" + encodeURIComponent(txt) : "");
   } else {
     wa.hidden = true;
   }
+
+  // CV
+  const cv = C.cv && (C.cv[lang] || C.cv.en);
+  const cvBtn = $("#cv-btn");
+  cvBtn.hidden = !(cv && cv.pdf);
+  if (cv && cv.pdf) {
+    $("#cv-img").dataset.src = cv.preview || "";
+    $("#cv-img").alt = t("cvTitle") + " · " + (C.name || "");
+    const dl = $("#cv-download");
+    dl.href = cv.pdf;
+    dl.setAttribute("download", cv.pdf.split("/").pop());
+  }
+  }
+  renderTexts();
 
   $("#qr-url").textContent = pageUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
@@ -178,7 +227,7 @@
     ];
     const roles = C.roles || [];
     if (roles[0]) {
-      L.push(`TITLE:${esc(roles[0].title)}`);
+      L.push(`TITLE:${esc(tr(roles[0].title))}`);
       if (roles[0].orgs && roles[0].orgs[0]) L.push(`ORG:${esc(roles[0].orgs[0].name)}`);
     }
     (C.contacts || []).forEach(c => {
@@ -190,8 +239,8 @@
       else if (c.type === "web") L.push(`URL:${hrefFor(c)}`);
       else L.push(`X-SOCIALPROFILE;TYPE=${c.type}:${hrefFor(c)}`);
     });
-    const note = roles.map(r => `${r.title} — ${(r.orgs || []).map(o => o.name).join(" + ")}`);
-    if (/^https?:/.test(pageUrl)) note.push("Card: " + pageUrl);
+    const note = roles.map(r => `${tr(r.title)} — ${(r.orgs || []).map(o => o.name).join(" + ")}`);
+    if (/^https?:/.test(pageUrl)) note.push(t("vcardNote") + ": " + pageUrl);
     if (note.length) L.push(fold(`NOTE:${esc(note.join("\n"))}`));
     const p = await photoLine();
     if (p) L.push(p);
@@ -231,10 +280,9 @@
     }
 
     const label = $("span", saveBtn);
-    const old = label.textContent;
     saveBtn.classList.add("done");
-    label.textContent = "Saved ✓";
-    setTimeout(() => { label.textContent = old; saveBtn.classList.remove("done"); }, 2200);
+    label.textContent = t("saved");
+    setTimeout(() => { label.textContent = t("save"); saveBtn.classList.remove("done"); }, 2200);
   });
 
   /* ───────────── Compartir enlace ───────────── */
@@ -250,11 +298,11 @@
     const label = $("span", shareBtn);
     try {
       await navigator.clipboard.writeText(pageUrl);
-      label.textContent = "Copied ✓";
+      label.textContent = t("copied");
     } catch {
-      label.textContent = "Copy failed";
+      label.textContent = t("copyFailed");
     }
-    setTimeout(() => { label.textContent = "Share"; }, 2000);
+    setTimeout(() => { label.textContent = t("share"); }, 2000);
   });
 
   /* ───────────── Sin conexión (service worker) ───────────── */
@@ -267,7 +315,7 @@
   /* ───────────── Giro ───────────── */
   const flipper = $("#flipper");
   flipper.addEventListener("click", (e) => {
-    if (e.target.closest("a, [data-save], [data-layout], [data-share]")) return;
+    if (e.target.closest("a, button:not([data-flip]), [data-layout]")) return;
     const flipped = flipper.classList.toggle("is-flipped");
     $(".front").setAttribute("aria-hidden", flipped);
     $(".back").setAttribute("aria-hidden", !flipped);
@@ -410,9 +458,9 @@
   function set3d(v, save) {
     on3d = v;
     toggle3d.setAttribute("aria-pressed", String(v));
-    toggle3d.title = v ? "Turn off 3D effect" : "Turn on 3D effect";
-    if (coarse) hint.textContent = v ? "Move your phone · Tap to flip" : "Tap to flip";
-    else hint.textContent = v ? "Move your cursor · Click to flip" : "Click to flip";
+    toggle3d.title = v ? t("off3d") : t("on3d");
+    if (coarse) hint.textContent = v ? t("hintPhone") : t("hintTap");
+    else hint.textContent = v ? t("hintCursor") : t("hintClick");
     base = null;
     if (save) { try { localStorage.setItem("card-3d", v ? "on" : "off"); } catch { /* modo privado */ } }
   }
@@ -428,6 +476,41 @@
   // iOS no guarda ese permiso entre visitas, así que allí siempre se empieza apagado.
   if (coarse && needsPermission && on3d) set3d(false, false);
   if (on3d) startGyro();
+
+  /* ───────────── Selector de idioma ───────────── */
+  $$("[data-lang]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.lang === lang) return;
+    lang = b.dataset.lang;
+    try { localStorage.setItem("card-lang", lang); } catch { /* modo privado */ }
+    const u = new URL(location.href);
+    if (u.searchParams.has("lang")) { u.searchParams.delete("lang"); history.replaceState(null, "", u); }
+    renderTexts();
+    set3d(on3d, false);
+    fitCard();
+    if (root.classList.contains("refract")) buildLiquidMap();
+  }));
+
+  /* ───────────── CV: vista previa + descarga ───────────── */
+  const cvModal = $("#cv-modal");
+  let cvLastFocus = null;
+  function openCV() {
+    cvLastFocus = document.activeElement;
+    const img = $("#cv-img");
+    if (img.dataset.src && img.getAttribute("src") !== img.dataset.src) img.src = img.dataset.src;
+    cvModal.hidden = false;
+    requestAnimationFrame(() => cvModal.classList.add("open"));
+    document.documentElement.classList.add("modal-open");
+    $(".cv-close", cvModal).focus({ preventScroll: true });
+  }
+  function closeCV() {
+    cvModal.classList.remove("open");
+    document.documentElement.classList.remove("modal-open");
+    setTimeout(() => { cvModal.hidden = true; }, 320);
+    if (cvLastFocus) cvLastFocus.focus({ preventScroll: true });
+  }
+  $("#cv-btn").addEventListener("click", (e) => { e.stopPropagation(); openCV(); });
+  $$("[data-cv-close]", cvModal).forEach(el => el.addEventListener("click", closeCV));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !cvModal.hidden) closeCV(); });
 
   /* ───────────── Refracción liquid glass (Chromium) ───────────── */
   const isChromium = !!(navigator.userAgentData && navigator.userAgentData.brands

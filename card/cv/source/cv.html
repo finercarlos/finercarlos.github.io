@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Carlos Caballero — CV</title>
+<style>
+@font-face { font-family: "Inter Tight"; font-weight: 100 900; src: url("fonts/inter-tight-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212; }
+@font-face { font-family: "Inter Tight"; font-weight: 100 900; src: url("fonts/inter-tight-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02AF,U+1E00-1EFF,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Inter"; font-weight: 100 900; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212; }
+@font-face { font-family: "Inter"; font-weight: 100 900; src: url("fonts/inter-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02AF,U+1E00-1EFF,U+2C60-2C7F,U+A720-A7FF; }
+
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 794px; height: 1123px; }
+body {
+  position: relative;
+  overflow: hidden;
+  font-family: "Inter", sans-serif;
+  color: #1c2540;
+  background: #dfe8f8 url("img/bg.jpg") center / 100% 100% no-repeat;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* ── Cabecera ── */
+.head { position: absolute; left: 67px; top: 52px; }
+.name {
+  font-family: "Inter Tight", sans-serif;
+  font-weight: 700;
+  font-size: 49px;
+  letter-spacing: -.05em;
+  line-height: 1;
+  color: #0e1d45;
+}
+.name small { font-family: "Inter", sans-serif; font-weight: 400; font-size: 18.5px; letter-spacing: 0; color: #6e7d9c; margin-left: 8px; }
+.title { margin-top: 18px; font-size: 14.2px; font-weight: 500; color: #12224a; letter-spacing: -.005em; }
+.subtitle { margin-top: 3px; font-size: 12.3px; color: #5c6b8c; }
+
+.photo {
+  position: absolute; left: 533px; top: 21px;
+  width: 138px; height: 138px;
+  padding: 4px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 10px 26px -10px rgba(30,50,110,.35);
+}
+.photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 24px; display: block; }
+
+.langs { position: absolute; left: 67px; top: 165px; display: flex; gap: 6px; z-index: 3; }
+.pill {
+  height: 22px; padding: 0 10px;
+  display: flex; align-items: center; gap: 5px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 8px -3px rgba(30,50,110,.25), 0 0 0 .6px rgba(200,210,230,.7);
+  font-size: 9.6px; font-weight: 600; color: #121a33;
+}
+.pill b { font-weight: 500; color: #2363c9; }
+
+.contact {
+  position: absolute; left: 51px; top: 181px; width: 693px; height: 34px;
+  border-radius: 17px;
+  background: rgba(255,255,255,.9);
+  box-shadow: 0 8px 22px -12px rgba(30,50,110,.35);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px;
+  font-size: 10.4px; color: #4b5570;
+  z-index: 2;
+}
+.contact .sep { width: 1px; height: 15px; background: rgba(140,150,175,.35); }
+.contact .soc { color: #8a93aa; }
+.contact .soc span { color: #4b5570; margin-right: 5px; }
+
+/* ── Panel de cristal ── */
+.panel {
+  position: absolute; left: 30px; top: 199px; width: 734px; height: 903px;
+  border-radius: 32px;
+  background: rgba(255,255,255,.72);
+  box-shadow: 0 30px 60px -30px rgba(30,50,110,.35), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.cols { position: absolute; left: 69px; top: 238px; width: 656px; height: 842px; display: grid; grid-template-columns: 323px 1fr; column-gap: 0; }
+.cols::before { content: ""; position: absolute; left: 340px; top: 0; bottom: 0; width: 1px; background: rgba(150,160,185,.28); }
+.left { padding-right: 0; }
+.right { padding-left: 41px; }
+
+h2 {
+  font-family: "Inter Tight", sans-serif;
+  font-size: 15.2px; font-weight: 600; letter-spacing: -.03em;
+  color: #0c1430;
+  margin-bottom: 12px;
+}
+.sec + .sec { margin-top: 20px; }
+
+.profile p { font-size: 11.4px; line-height: 16.2px; color: #1d2640; }
+.profile p + p { margin-top: 6px; }
+
+.job + .job { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(150,160,185,.25); }
+.row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.org { font-size: 12px; font-weight: 500; color: #0d1530; display: flex; align-items: center; gap: 6px; }
+.org .inline { font-size: 10.4px; font-weight: 400; color: #7a8299; }
+.date { flex: none; font-size: 10px; color: #8a90a3; }
+.role { margin-top: 2px; font-size: 10.4px; color: #7a8299; }
+ul { list-style: none; margin-top: 5px; }
+li { position: relative; padding-left: 11px; font-size: 10.4px; line-height: 14.2px; color: #4b5268; }
+li + li { margin-top: 2px; }
+li::before { content: ""; position: absolute; left: 1px; top: 6px; width: 4px; height: 4px; border-radius: 50%; background: #b5bac8; }
+li strong, .note strong { font-weight: 500; color: #121a33; }
+.note { margin-top: 6px; font-size: 9.6px; line-height: 14px; color: #8b91a4; }
+
+.badge {
+  display: inline-block;
+  padding: 1.5px 6px 1.5px;
+  border-radius: 999px;
+  background: #dbe8fb;
+  color: #2a6ad0;
+  font-size: 7.6px; font-weight: 700; letter-spacing: .09em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+.edu .school { font-size: 11.8px; font-weight: 500; color: #0d1530; letter-spacing: -.01em; }
+.edu .school .badge { margin-left: 5px; vertical-align: 1.5px; }
+.edu .school + ul { margin-top: 3px; }
+.edu ul + .school { margin-top: 9px; }
+.edu li strong { font-weight: 500; color: #121a33; }
+
+.mini { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
+.mini h3 { font-size: 10px; font-weight: 600; color: #111a33; margin-bottom: 6px; }
+.mini p { font-size: 10.4px; line-height: 14.5px; color: #4b5268; }
+.mini p strong { font-weight: 500; color: #121a33; }
+.mini p + p { margin-top: 3px; }
+.mini .block + .block { margin-top: 14px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const T = {
+  en: {
+    tagline: "Digital Marketing & Content Creation",
+    sub: "Sports marketing and communication specialist",
+    langs: [["Spanish","Native"],["English","B2 FIRST (Cambridge)"],["French","B1 DELF"]],
+    city: "Granada, Spain",
+    h: { profile: "Professional Profile", exp: "Professional Experience", edu: "Education", vol: "Volunteering",
+         skills: "Digital Marketing Skills", tools: "Tools", soft: "Skills", extra: "Additional information" },
+    current: "Current", inprogress: "In progress", present: "Present",
+    profile: [
+      "Graduate in Audiovisual Communication and currently pursuing a Master’s Degree in Digital Marketing at ESIC University / EIG Education Granada. More than 6 years of experience in digital content creation, social media management and audiovisual production, with a specialization in the sports industry.",
+      "I’ve managed official accounts for universities and international organizations, represented content creators and covered national and European-level events. I aim to apply my creativity and strategic vision into digital marketing, social media and branding projects."
+    ],
+    jobs: [
+      { org: "AbroadLink Translations", date: "Oct 2026 – Present", current: true,
+        role: "Digital Marketing & AI Content Specialist · Internship",
+        items: [
+          "<strong>AI video</strong> for 4 YouTube channels and 2 LinkedIn pages in 6 languages: 25–30 videos and Shorts a week",
+          "Automated pipeline (blog → video → Shorts) built with <strong>Claude Code</strong>, HeyGen and DaVinci Resolve",
+          "<strong>KPI system</strong> from video to client and native-speaker <strong>validation</strong>"
+        ] },
+      { org: "CAD Universidad de Granada", date: "2023 – Present", current: true,
+        role: "Social media & audiovisual production",
+        items: [
+          "<strong>EUSA Games 2028/30</strong> University of Granada´s bid dossier elaboration (2024)",
+          "Social media content management and production for official accounts: <strong>@deportesugr @cduniversidadgranada @eusaunisport @eusabeach</strong> and their websites. (2023-2025)",
+          "Live streaming of sporting events and press conferences",
+          "Sports and urban photography + production of audiovisual content for digital campaigns"
+        ],
+        note: "Events covered: CAUs 2024, EUSA Beach Sports 2025, Superliga 2 Volleyball, CEUs 2026" },
+      { org: "Freelance", date: "2020 – Present", current: true,
+        role: "Content creator & influencer marketing",
+        items: [
+          "<strong>Influencer marketing</strong>: representation and personal brand management for @manuarroyo6 (2024-2025)",
+          "Graphic design, sports photography and content for social media and brands",
+          "Development of my own personal brand as a content creator"
+        ],
+        note: "I’ve collaborated with: Gillette, PROZIS and more brands. @finercarlos" },
+      { org: "Juventud Atletismo Granada", date: "2019 – 2026",
+        role: "Coach & brand design",
+        items: [ "Track and field coach (2019-2021)", "Logo + visual identity + sportswear rebranding (2026)" ] }
+    ],
+    edu: [
+      { school: "ESIC University / EIG Education Granada", badge: true, items: ["<strong>Master’s Degree in Digital Marketing</strong> (2026-2027)"] },
+      { school: "Universitat de Barcelona + Barça Innovation Hub", items: ["Professional Diploma in Digital Marketing, Sponsorship and Communication in Sports (2025-2026)", "Certificate in Social Media in Sports (2025-2026)"] },
+      { school: "Universidad de Granada", items: ["Bachelor’s Degree in Audiovisual Communication (2021-2024)"] },
+      { school: "Universidad Pablo de Olavide +<br>Centro Universitario San Isidoro", items: ["Double Bachelor’s Degree in Digital Communication + Communication (2020-2021)"] },
+      { school: "Santander Open Academy", items: ["Social Media Advertising (2026)", "Storytelling in Digital Marketing (2026)"] }
+    ],
+    vol: [
+      "European Universities Tennis Championship in Granada (2023)",
+      "Masters World Athletics Championships in Málaga (2018)",
+      "Paco Sánchez Vargas T&F Meeting in Granada (2017,2018)"
+    ],
+    skills: ["Social Media Marketing","Content Strategy & Planning","Social Media Advertising","Storytelling & Branding","Influencer Marketing","Sports Marketing & Sponsorship","Audiovisual Production & Live Streaming","AI Video & Automation"],
+    tools: ["Adobe Photoshop + Illustrator","Adobe Premiere Pro · Final Cut Pro","CapCut · OBS (Live Streaming)","AI: Claude Code · HeyGen","Social Media Management","Microsoft Office Suite"],
+    soft: ["Visual Creativity","Effective Communication","Teamwork","Organization & Planning","Adaptability & Self-Learning"],
+    extra: ["Full driving licence and own vehicle", "Camera operator for live events · <strong>Siesta Producciones</strong> (2022)"]
+  },
+
+  es: {
+    tagline: "Marketing Digital & Creación de Contenido",
+    sub: "Especialista en comunicación y marketing deportivo",
+    langs: [["Castellano","Nativo"],["Inglés","B2 FIRST (Cambridge)"],["Francés","B1 DELF"]],
+    city: "Granada, España",
+    h: { profile: "Perfil Profesional", exp: "Experiencia Profesional", edu: "Formación", vol: "Voluntariados",
+         skills: "Competencias Mark. Digital", tools: "Herramientas", soft: "Habilidades", extra: "Info adicional" },
+    current: "Actual", inprogress: "En curso", present: "Actualidad",
+    profile: [
+      "Graduado en Comunicación Audiovisual y cursando el Máster en Marketing Digital de ESIC University / EIG Education Granada. Más de 6 años de experiencia en creación de contenido digital, gestión de redes sociales y producción audiovisual, especializado en el sector deportivo.",
+      "He gestionado cuentas oficiales de entidades universitarias e internacionales, representado a creadores de contenido y cubierto eventos nacionales y europeos. Busco aplicar mi creatividad y visión estratégica en marketing digital, social media y branding."
+    ],
+    jobs: [
+      { org: "AbroadLink Translations", date: "Oct 2026 – Actualidad", current: true,
+        role: "Digital Marketing & AI Content Specialist · Prácticas",
+        items: [
+          "<strong>Vídeo con IA</strong> para 4 canales de YouTube y 2 de LinkedIn en 6 idiomas: 25-30 vídeos y Shorts a la semana",
+          "Producción automatizada (blog → vídeo → Shorts) creada con <strong>Claude Code</strong>, HeyGen y DaVinci Resolve",
+          "<strong>Sistema de KPIs</strong> del vídeo al cliente y <strong>validación</strong> por nativos"
+        ] },
+      { org: "CAD Universidad de Granada", date: "2023 – Actualidad", current: true,
+        role: "Social media y producción audiovisual",
+        items: [
+          "Elaboración del dossier de candidatura de la UGR para los <strong>EUSA Games 2028/30</strong> (2024)",
+          "Gestión y producción de contenido en redes sociales para cuentas oficiales: <strong>@deportesugr @cduniversidadgranada @eusaunisport @eusabeach</strong> y sus páginas web. (2023-2025)",
+          "Streaming de eventos deportivos y ruedas de prensa",
+          "Fotografía deportiva y urbana + producción de piezas audiovisuales para campañas digitales"
+        ],
+        note: "Eventos cubiertos: CAUs 2024, EUSA Beach Sports 2025, Superliga 2 de Voleibol, CEUs 2026" },
+      { org: "Freelance", date: "2020 – Actualidad", current: true,
+        role: "Creador de contenido e influencer marketing",
+        items: [
+          "<strong>Influencer marketing</strong>: representación y gestión de marca personal de @manuarroyo6 (2024-2025)",
+          "Diseño gráfico, foto deportiva y contenido para redes y marcas.",
+          "Desarrollo de mi marca personal como creador de contenido."
+        ],
+        note: "He colaborado con: Gillette, PROZIS y más. @finercarlos" },
+      { org: "Juventud Atletismo Granada", date: "2019 – 2026",
+        role: "Monitor y diseño de marca",
+        items: [ "Monitor de atletismo (2019-2021)", "Rebranding: logotipo, identidad visual y equipación (2026)" ] }
+    ],
+    edu: [
+      { school: "ESIC University / EIG Education Granada", badge: true, items: ["<strong>Máster en Marketing Digital</strong> (2026-2027)"] },
+      { school: "Universitat de Barcelona + Barça Innovation Hub", items: ["Diploma Profesional en Marketing Digital, Patrocinio y Comunicación en el Deporte (2025-2026)", "Certificate in Social Media in Sports (2025-2026)"] },
+      { school: "Universidad de Granada", items: ["Grado en Comunicación Audiovisual (2021-2024)"] },
+      { school: "Universidad Pablo de Olavide +<br>Centro Universitario San Isidoro", items: ["Doble Grado en Comunicación Digital + Comunicación (2020-2021)"] },
+      { school: "Santander Open Academy", items: ["Publicidad en Redes Sociales (2026)", "Storytelling en el Marketing Digital (2026)"] }
+    ],
+    vol: [
+      "Campeonato Europeo Universitario de Tenis en Granada (2023)",
+      "Campeonato del Mundo de Atletismo Máster en Málaga (2018)",
+      "Meeting Paco Sánchez Vargas de Granada (2017,2018)"
+    ],
+    skills: ["Social Media Marketing","Estrategia y calendario de contenidos","Publicidad en redes sociales","Storytelling y branding","Influencer marketing","Marketing y patrocinio deportivo","Producción audiovisual y streaming","Vídeo con IA y automatización"],
+    tools: ["Adobe Photoshop + Illustrator","Adobe Premiere Pro · Final Cut Pro","CapCut · OBS (Streaming en directo)","IA: Claude Code · HeyGen","Gestión de redes sociales","Suite ofimática"],
+    soft: ["Creatividad visual","Comunicación eficaz","Trabajo en equipo","Organización y planificación","Adaptabilidad y autoaprendizaje"],
+    extra: ["Permiso de conducir y vehículo propio", "Operador de cámara en directos · <strong>Siesta Producciones</strong> (2022)"]
+  },
+
+  fr: {
+    tagline: "Marketing Digital & Création de Contenu",
+    sub: "Spécialiste en communication et marketing sportif",
+    langs: [["Espagnol","Langue maternelle"],["Anglais","B2 FIRST (Cambridge)"],["Français","B1 DELF"]],
+    city: "Grenade, Espagne",
+    h: { profile: "Profil Professionnel", exp: "Expérience Professionnelle", edu: "Formation", vol: "Bénévolat",
+         skills: "Compétences Marketing Digital", tools: "Outils", soft: "Savoir-être", extra: "Informations complémentaires" },
+    current: "Actuel", inprogress: "En cours", present: "Aujourd’hui",
+    profile: [
+      "Diplômé en Communication Audiovisuelle et actuellement en Master de Marketing Digital à ESIC University / EIG Education Granada. Plus de 6 ans d’expérience en création de contenu digital, gestion des réseaux sociaux et production audiovisuelle, avec une spécialisation dans le secteur du sport.",
+      "J’ai géré les comptes officiels d’universités et d’organisations internationales, représenté des créateurs de contenu et couvert des événements nationaux et européens. Je souhaite mettre ma créativité et ma vision stratégique au service du marketing digital, du social media et du branding."
+    ],
+    jobs: [
+      { org: "AbroadLink Translations", date: "Oct. 2026 – Aujourd’hui", current: true,
+        role: "Digital Marketing & AI Content Specialist · Stage",
+        items: [
+          "<strong>Vidéo IA</strong> pour 4 chaînes YouTube et 2 pages LinkedIn en 6 langues : 25 à 30 vidéos et Shorts par semaine",
+          "Production automatisée (blog → vidéo → Shorts) créée avec <strong>Claude Code</strong>, HeyGen et DaVinci Resolve",
+          "<strong>Système de KPI</strong> de la vidéo au client et <strong>validation</strong> native"
+        ] },
+      { org: "CAD Universidad de Granada", date: "2023 – Aujourd’hui", current: true,
+        role: "Social media et production audiovisuelle",
+        items: [
+          "Rédaction du dossier de candidature de l’Université de Grenade aux <strong>EUSA Games 2028/30</strong> (2024)",
+          "Gestion et production de contenu pour les comptes officiels : <strong>@deportesugr @cduniversidadgranada @eusaunisport @eusabeach</strong> et leurs sites web. (2023-2025)",
+          "Streaming d’événements sportifs et de conférences de presse",
+          "Photographie sportive et urbaine + production de contenus audiovisuels pour des campagnes digitales"
+        ],
+        note: "Événements couverts : CAUs 2024, EUSA Beach Sports 2025, Superliga 2 de volley-ball, CEUs 2026" },
+      { org: "Freelance", date: "2020 – Aujourd’hui", current: true,
+        role: "Créateur de contenu et marketing d’influence",
+        items: [
+          "<strong>Marketing d’influence</strong> : représentation et gestion de la marque personnelle de @manuarroyo6 (2024-2025)",
+          "Graphisme, photo sportive et contenu pour réseaux et marques",
+          "Développement de ma marque de créateur de contenu"
+        ],
+        note: "J’ai collaboré avec : Gillette, PROZIS et d’autres marques. @finercarlos" },
+      { org: "Juventud Atletismo Granada", date: "2019 – 2026",
+        role: "Entraîneur et design de marque",
+        items: [ "Entraîneur d’athlétisme (2019-2021)", "Logo + identité visuelle + nouvelle tenue sportive (2026)" ] }
+    ],
+    edu: [
+      { school: "ESIC University / EIG Education Granada", badge: true, items: ["<strong>Master en Marketing Digital</strong> (2026-2027)"] },
+      { school: "Universitat de Barcelona + Barça Innovation Hub", items: ["Diplôme professionnel en Marketing Digital, Sponsoring et Communication dans le Sport (2025-2026)", "Certificate in Social Media in Sports (2025-2026)"] },
+      { school: "Universidad de Granada", items: ["Licence en Communication Audiovisuelle (2021-2024)"] },
+      { school: "Universidad Pablo de Olavide +<br>Centro Universitario San Isidoro", items: ["Double licence en Communication Digitale + Communication (2020-2021)"] },
+      { school: "Santander Open Academy", items: ["Publicité sur les réseaux sociaux (2026)", "Storytelling en Marketing Digital (2026)"] }
+    ],
+    vol: [
+      "Championnat d’Europe universitaire de tennis à Grenade (2023)",
+      "Championnats du monde d’athlétisme Masters à Malaga (2018)",
+      "Meeting d’athlétisme Paco Sánchez Vargas à Grenade (2017, 2018)"
+    ],
+    skills: ["Social Media Marketing","Stratégie et planning éditorial","Publicité sur les réseaux sociaux","Storytelling et branding","Marketing d’influence","Marketing et sponsoring sportif","Production audiovisuelle et streaming","Vidéo IA et automatisation"],
+    tools: ["Adobe Photoshop + Illustrator","Adobe Premiere Pro · Final Cut Pro","CapCut · OBS (streaming en direct)","IA : Claude Code · HeyGen","Gestion des réseaux sociaux","Suite Microsoft Office"],
+    soft: ["Créativité visuelle","Communication efficace","Travail en équipe","Organisation et planification","Adaptabilité et autoformation"],
+    extra: ["Permis B et véhicule personnel", "Cadreur pour des événements en direct · <strong>Siesta Producciones</strong> (2022)"]
+  }
+};
+
+const lang = (new URLSearchParams(location.search).get("lang")) || "en";
+const t = T[lang];
+document.documentElement.lang = lang;
+
+const job = (j) => `
+  <div class="job">
+    <div class="row">
+      <div class="org">${j.org}${j.inline ? ` <span class="inline">${j.inline}</span>` : ""}${j.current ? ` <span class="badge">${t.current}</span>` : ""}</div>
+      <div class="date">${j.date}</div>
+    </div>
+    ${j.role ? `<div class="role">${j.role}</div>` : ""}
+    ${j.items ? `<ul>${j.items.map(i => `<li>${i}</li>`).join("")}</ul>` : ""}
+    ${j.note ? `<div class="note">${j.note}</div>` : ""}
+  </div>`;
+
+document.getElementById("root").innerHTML = `
+  <div class="head">
+    <div class="name">Carlos Caballero<small>(2002)</small></div>
+    <div class="title">${t.tagline}</div>
+    <div class="subtitle">${t.sub}</div>
+  </div>
+  <div class="photo"><img src="img/photo.jpg" alt=""></div>
+  <div class="langs">${t.langs.map(([a, b]) => `<div class="pill">${a} <b>${b}</b></div>`).join("")}</div>
+  <div class="contact">
+    <span>+34 608 54 41 36</span><span class="sep"></span>
+    <span>carlos.caballeropanadero@gmail.com</span><span class="sep"></span>
+    <span>${t.city}</span><span class="sep"></span>
+    <span class="soc"><span>@finercarlos</span>TikTok · Instagram · LinkedIn</span>
+  </div>
+  <div class="panel"></div>
+  <div class="cols">
+    <div class="left">
+      <section class="sec profile"><h2>${t.h.profile}</h2>${t.profile.map(p => `<p>${p}</p>`).join("")}</section>
+      <section class="sec"><h2>${t.h.exp}</h2>${t.jobs.map(job).join("")}</section>
+    </div>
+    <div class="right">
+      <section class="sec edu"><h2>${t.h.edu}</h2>
+        ${t.edu.map(e => `<div class="school">${e.school}${e.badge ? ` <span class="badge">${t.inprogress}</span>` : ""}</div><ul>${e.items.map(i => `<li>${i}</li>`).join("")}</ul>`).join("")}
+      </section>
+      <section class="sec"><h2>${t.h.vol}</h2><ul>${t.vol.map(i => `<li>${i}</li>`).join("")}</ul></section>
+      <section class="sec mini">
+        <div>
+          <div class="block"><h3>${t.h.skills}</h3>${t.skills.map(s => `<p>${s}</p>`).join("")}</div>
+          <div class="block"><h3>${t.h.extra}</h3>${t.extra.map(s => `<p>${s}</p>`).join("")}</div>
+        </div>
+        <div>
+          <div class="block"><h3>${t.h.tools}</h3>${t.tools.map(s => `<p>${s}</p>`).join("")}</div>
+          <div class="block"><h3>${t.h.soft}</h3>${t.soft.map(s => `<p>${s}</p>`).join("")}</div>
+        </div>
+      </section>
+    </div>
+  </div>`;
+</script>
+</body>
+</html>

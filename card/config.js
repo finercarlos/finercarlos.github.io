@@ -10,6 +10,10 @@
   · contacts: botones de contacto. Tipos →
            email · phone · whatsapp · linkedin · instagram · web · github · x
            "short" es el texto bajo el botón; "label" el que va en el contacto.
+  · Idiomas: los textos con { en, es, fr } salen en el idioma del visitante
+           (español → es, francés → fr, cualquier otro → en).
+           Los textos de botones y avisos están en i18n.js.
+  · cv:    el PDF y la vista previa de cada idioma (carpeta cv/).
 */
 window.CARD = {
   name: "Carlos Caballero Panadero",
@@ -20,22 +24,45 @@ window.CARD = {
 
   // botón redondo de WhatsApp junto a "Save contact" (déjalo vacío para quitarlo)
   whatsapp: "+34 608 54 41 36",
-  whatsappText: "Hi Carlos! I got your contact from your card.",
+  whatsappText: {
+    en: "Hi Carlos! I got your contact from your card.",
+    es: "¡Hola Carlos! Tengo tu contacto gracias a tu tarjeta.",
+    fr: "Bonjour Carlos ! J’ai trouvé votre contact sur votre carte."
+  },
+
+  // CV: si vacío, desaparece el botón. Para francés, si no hay, se usa el inglés.
+  cv: {
+    en: { pdf: "cv/carlos-caballero-cv-en.pdf", preview: "cv/carlos-caballero-cv-en.webp" },
+    es: { pdf: "cv/carlos-caballero-cv-es.pdf", preview: "cv/carlos-caballero-cv-es.webp" },
+    fr: { pdf: "cv/carlos-caballero-cv-fr.pdf", preview: "cv/carlos-caballero-cv-fr.webp" }
+  },
 
   roles: [
     {
       icon: "work",
-      title: "Digital Marketing & AI Content Specialist",
+      title: {
+        en: "Digital Marketing & AI Content Specialist",
+        es: "Especialista en Marketing Digital y Contenido con IA",
+        fr: "Spécialiste Marketing Digital et Contenu IA"
+      },
       orgs: [{ name: "AbroadLink Translations", url: "https://abroadlink.com/" }]
     },
     {
       icon: "camera",
-      title: "Content Creation, Photography & Streaming",
+      title: {
+        en: "Content Creation, Photography & Streaming",
+        es: "Creación de contenido, fotografía y streaming",
+        fr: "Création de contenu, photographie et streaming"
+      },
       orgs: [{ name: "Deportes UGR", url: "https://deportes.ugr.es/" }]
     },
     {
       icon: "study",
-      title: "Master's Student in Digital Marketing",
+      title: {
+        en: "Master's Student in Digital Marketing",
+        es: "Estudiante del Máster en Marketing Digital",
+        fr: "Étudiant en Master de Marketing Digital"
+      },
       orgs: [
         { name: "ESIC University", url: "https://www.esic.edu/" },
         { name: "EIG Education", url: "https://esgerencia.com/" }
@@ -44,8 +71,8 @@ window.CARD = {
   ],
 
   contacts: [
-    { type: "email", value: "carlos.caballeropanadero@gmail.com", short: "Email" },
-    { type: "phone", value: "+34 608 54 41 36", short: "Call" },
+    { type: "email", value: "carlos.caballeropanadero@gmail.com", short: { en: "Email", es: "Email", fr: "E-mail" } },
+    { type: "phone", value: "+34 608 54 41 36", short: { en: "Call", es: "Llamar", fr: "Appeler" } },
     { type: "linkedin", value: "https://www.linkedin.com/in/finercarlos/", short: "LinkedIn" },
     { type: "instagram", value: "https://instagram.com/workfiner", short: "Instagram", label: "@workfiner" }
   ]
