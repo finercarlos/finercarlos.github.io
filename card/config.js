@@ -55,7 +55,11 @@ window.CARD = {
         es: "Creación de contenido, fotografía y streaming",
         fr: "Création de contenu, photographie et streaming"
       },
-      orgs: [{ name: "Deportes UGR", url: "https://deportes.ugr.es/" }]
+      // via: true → se une con "a través de" (via / via) en vez de "+"
+      orgs: [
+        { name: "Deportes UGR", url: "https://deportes.ugr.es/" },
+        { name: "Ebone", url: "https://www.ebone.es/", via: true }
+      ]
     },
     {
       icon: "study",

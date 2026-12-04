@@ -32,7 +32,8 @@ window.CARD_I18N = {
     layout: "Card layout",
     vertical: "Vertical",
     horizontal: "Horizontal",
-    vcardNote: "Card"
+    vcardNote: "Card",
+    via: "via"
   },
   es: {
     cardLabel: "Tarjeta de contacto",
@@ -62,7 +63,8 @@ window.CARD_I18N = {
     layout: "Formato de la tarjeta",
     vertical: "Vertical",
     horizontal: "Horizontal",
-    vcardNote: "Tarjeta"
+    vcardNote: "Tarjeta",
+    via: "a través de"
   },
   fr: {
     cardLabel: "Carte de contact",
@@ -92,6 +94,7 @@ window.CARD_I18N = {
     layout: "Format de la carte",
     vertical: "Vertical",
     horizontal: "Horizontal",
-    vcardNote: "Carte"
+    vcardNote: "Carte",
+    via: "via"
   }
 };

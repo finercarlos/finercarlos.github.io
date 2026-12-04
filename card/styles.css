@@ -505,6 +505,7 @@ a { -webkit-tap-highlight-color: transparent; }
 }
 .role-org a:hover { background-size: 100% 1.5px; }
 .role-org .plus { color: var(--ink-3); font-weight: 500; }
+.role-org .via { font-size: calc(1em - 2px); font-weight: 500; letter-spacing: 0; color: var(--ink-3); }
 
 /* botones de contacto, como en Contactos de iOS */
 .actions {

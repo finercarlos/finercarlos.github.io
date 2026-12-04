@@ -99,7 +99,7 @@
     $(".role-title", li).textContent = tr(r.title);
     const org = $(".role-org", li);
     (r.orgs || []).forEach((o, i) => {
-      if (i) org.insertAdjacentHTML("beforeend", ' <span class="plus">+</span> ');
+      if (i) org.insertAdjacentHTML("beforeend", o.via ? ` <span class="via">${t("via")}</span> ` : ' <span class="plus">+</span> ');
       const el = document.createElement(o.url ? "a" : "span");
       el.textContent = o.name;
       if (o.url) { el.href = o.url; el.target = "_blank"; el.rel = "noopener"; }
@@ -254,7 +254,7 @@
       else if (c.type === "web") L.push(`URL:${hrefFor(c)}`);
       else L.push(`X-SOCIALPROFILE;TYPE=${c.type}:${hrefFor(c)}`);
     });
-    const note = roles.map(r => `${oneLine(tr(r.title))} — ${(r.orgs || []).map(o => o.name).join(" + ")}`);
+    const note = roles.map(r => `${oneLine(tr(r.title))} — ${(r.orgs || []).map((o, i) => (i ? (o.via ? ` ${t("via")} ` : " + ") : "") + o.name).join("")}`);
     if (/^https?:/.test(pageUrl)) note.push(t("vcardNote") + ": " + pageUrl);
     if (note.length) L.push(fold(`NOTE:${esc(note.join("\n"))}`));
     const p = await photoLine();
