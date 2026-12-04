@@ -28,6 +28,7 @@
   // texto de config.js: "texto" o { en, es, fr }
   const tr = (v) => (v && typeof v === "object" && !Array.isArray(v)) ? (v[lang] ?? v.en ?? "") : (v ?? "");
   // texto de la interfaz (i18n.js)
+  const oneLine = (s) => String(s).replace(/\s*\n\s*/g, " ");
   const t = (k) => (I18N[lang] && I18N[lang][k]) ?? (I18N.en && I18N.en[k]) ?? k;
 
   const pageUrl = (C.url && C.url.trim()) || location.href.split("#")[0].split("?")[0];
@@ -148,6 +149,20 @@
   }
   renderTexts();
 
+  // que el texto de "Guardar contacto" quepa siempre en una línea
+  function fitSave() {
+    const btn = $("[data-save]");
+    const label = $("span", btn);
+    btn.classList.remove("compact", "tight");
+    if (label.scrollWidth <= label.clientWidth) return;
+    btn.classList.add("compact");
+    if (label.scrollWidth <= label.clientWidth) return;
+    btn.classList.add("tight");
+  }
+  fitSave();
+  addEventListener("resize", fitSave);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSave);
+
   $("#qr-url").textContent = pageUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
   /* ───────────── QR ───────────── */
@@ -227,7 +242,7 @@
     ];
     const roles = C.roles || [];
     if (roles[0]) {
-      L.push(`TITLE:${esc(tr(roles[0].title))}`);
+      L.push(`TITLE:${esc(oneLine(tr(roles[0].title)))}`);
       if (roles[0].orgs && roles[0].orgs[0]) L.push(`ORG:${esc(roles[0].orgs[0].name)}`);
     }
     (C.contacts || []).forEach(c => {
@@ -239,7 +254,7 @@
       else if (c.type === "web") L.push(`URL:${hrefFor(c)}`);
       else L.push(`X-SOCIALPROFILE;TYPE=${c.type}:${hrefFor(c)}`);
     });
-    const note = roles.map(r => `${tr(r.title)} — ${(r.orgs || []).map(o => o.name).join(" + ")}`);
+    const note = roles.map(r => `${oneLine(tr(r.title))} — ${(r.orgs || []).map(o => o.name).join(" + ")}`);
     if (/^https?:/.test(pageUrl)) note.push(t("vcardNote") + ": " + pageUrl);
     if (note.length) L.push(fold(`NOTE:${esc(note.join("\n"))}`));
     const p = await photoLine();
@@ -407,6 +422,7 @@
       history.replaceState(null, "", u);
     }
     fitCard();
+    fitSave();
     if (root.classList.contains("refract")) buildLiquidMap();
   }
   layoutBtns.forEach(b => b.addEventListener("click", () => setLayout(b.dataset.layout, true)));
@@ -485,6 +501,7 @@
     const u = new URL(location.href);
     if (u.searchParams.has("lang")) { u.searchParams.delete("lang"); history.replaceState(null, "", u); }
     renderTexts();
+    fitSave();
     set3d(on3d, false);
     fitCard();
     if (root.classList.contains("refract")) buildLiquidMap();

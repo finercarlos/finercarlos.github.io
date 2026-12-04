@@ -13,6 +13,7 @@
   · Idiomas: los textos con { en, es, fr } salen en el idioma del visitante
            (español → es, francés → fr, cualquier otro → en).
            Los textos de botones y avisos están en i18n.js.
+  · Salto de línea en un puesto: escribe \n donde quieras cortar.
   · cv:    el PDF y la vista previa de cada idioma (carpeta cv/).
 */
 window.CARD = {
@@ -42,7 +43,7 @@ window.CARD = {
       icon: "work",
       title: {
         en: "Digital Marketing & AI Content Specialist",
-        es: "Especialista en Marketing Digital y Contenido con IA",
+        es: "Especialista en Marketing Digital +\nContenido con IA",
         fr: "Spécialiste Marketing Digital et Contenu IA"
       },
       orgs: [{ name: "AbroadLink Translations", url: "https://abroadlink.com/" }]

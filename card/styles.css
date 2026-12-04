@@ -484,6 +484,7 @@ a { -webkit-tap-highlight-color: transparent; }
   letter-spacing: -.01em;
   line-height: 1.3;
   color: var(--ink-2);
+  white-space: pre-line;
 }
 .role-org {
   margin-top: 1px;
@@ -641,8 +642,12 @@ a { -webkit-tap-highlight-color: transparent; }
 .wa-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .wa-btn .wa-phone { stroke-width: 1.1; fill: currentColor; fill-opacity: .12; }
 .wa-btn[hidden] { display: none; }
-.save-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.save-btn span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.save-btn svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .save-btn.done svg { display: none; }
+/* si "Guardar contacto" no cabe: fuera el icono y, si hace falta, letra más pequeña (lo decide app.js) */
+.save-btn.compact svg { display: none; }
+.save-btn.tight { font-size: 13px; letter-spacing: -.02em; }
 
 /* ───────────── Cara trasera ───────────── */
 .qr-tile {
@@ -783,7 +788,9 @@ a { -webkit-tap-highlight-color: transparent; }
   .layout-h .identity { grid-area: nm; }
   .layout-h .roles    { grid-area: ro; position: relative; margin-top: 0; padding: 0 0 4px; border: 0; align-self: center; }
   .layout-h .actions  { grid-area: ac; margin-top: 18px; align-self: end; }
-  .layout-h .cta      { grid-area: ct; margin-top: 18px; align-self: end; }
+  .layout-h .cta      { grid-area: ct; margin-top: 18px; align-self: end; gap: 8px; }
+  .layout-h .save-btn { font-size: 14.5px; gap: 7px; padding: 0 12px; }
+  .layout-h .wa-btn, .layout-h .round-btn { width: 46px; height: 46px; align-self: center; }
 
   .layout-h .front .banner {
     height: 100%;
