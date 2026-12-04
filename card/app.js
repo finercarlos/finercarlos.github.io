@@ -473,6 +473,8 @@
       if (r === "granted" && !gyro) {
         window.addEventListener("deviceorientation", onOrient);
         gyro = true;
+      } else if (r !== "granted") {
+        set3d(false, true);                       // dijo que no: se queda apagado
       }
     }).catch(() => { /* sin permiso: queda el flotado automático */ });
   }
@@ -496,8 +498,19 @@
 
   // el giroscopio solo arranca al encender el 3D con el botón (ahí iOS pide permiso).
   // iOS no guarda ese permiso entre visitas, así que allí siempre se empieza apagado.
-  if (coarse && needsPermission && on3d) set3d(false, false);
-  if (on3d) startGyro();
+  if (coarse && needsPermission && on3d) {
+    // iOS no guarda el permiso del giroscopio entre visitas. Si el visitante dejó
+    // el 3D encendido la última vez, se pide de nuevo con su primer toque en la página
+    // (los enlaces no cuentan: esos llevan a otra parte).
+    const first = (e) => {
+      if (e.target.closest && e.target.closest("a, #toggle-3d")) return;
+      document.removeEventListener("touchend", first, true);
+      if (on3d) startGyro();
+    };
+    document.addEventListener("touchend", first, true);
+  } else if (on3d) {
+    startGyro();
+  }
 
   /* ───────────── Selector de idioma ───────────── */
   $$("[data-lang]").forEach(b => b.addEventListener("click", () => {

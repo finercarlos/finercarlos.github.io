@@ -702,6 +702,8 @@ a { -webkit-tap-highlight-color: transparent; }
   margin-top: 18px;
   max-width: 100%;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 8px;
   transform: translateZ(22px);
@@ -725,6 +727,7 @@ a { -webkit-tap-highlight-color: transparent; }
 .share-btn:active { transform: scale(.96); }
 .share-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .qr-url {
+  flex: none;
   min-width: 0;
   padding: 7px 14px;
   border-radius: 999px;
@@ -824,6 +827,7 @@ a { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 759px) {
   .layout-switch { display: none; }
   .toggle-3d { left: auto; right: 16px; bottom: 16px; }
+  .actions a { font-size: 10.5px; }
 }
 
 /* ───────────── Responsive / accesibilidad ───────────── */
