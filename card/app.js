@@ -40,7 +40,7 @@
   const ICONS = {
     email: '<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="m4 7.5 8 5.5 8-5.5"/>',
     phone: '<path d="M6.6 3.5h2.6l1.7 4.4-2.2 1.4a11 11 0 0 0 6 6l1.4-2.2 4.4 1.7v2.6a2.1 2.1 0 0 1-2.3 2.1A16.2 16.2 0 0 1 4.5 5.8a2.1 2.1 0 0 1 2.1-2.3z"/>',
-    whatsapp: '<path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 15.7-4.4z"/><path d="M9 8.8c.3 2.6 2.6 5 5.4 5.6"/>',
+    whatsapp: '<path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 15.7-4.4z"/><path class="wa-phone" d="M9.4 8.2c-.6.5-.8 1.6.1 3.1.9 1.5 2.3 2.7 3.9 3.1 1 .2 1.8-.2 2-1l-1.7-1.1-.9.7c-.9-.4-1.7-1.2-2.1-2.1l.7-.9-1.1-1.7c-.3-.1-.6-.1-.9-.1z"/>',
     linkedin: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.2 10.5v6M8.2 7.6v.01M12 16.5v-3.6a2.2 2.2 0 0 1 4.4 0v3.6M12 10.5v6"/>',
     instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><path d="M17.1 6.9v.01"/>',
     web: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/>',
@@ -72,7 +72,10 @@
     switch (c.type) {
       case "email": return "mailto:" + v;
       case "phone": return "tel:" + v.replace(/[^\d+]/g, "");
-      case "whatsapp": return "https://wa.me/" + v.replace(/\D/g, "");
+      case "whatsapp": {
+        const txt = tr(C.whatsappText);
+        return "https://wa.me/" + v.replace(/\D/g, "") + (txt ? "?text=" + encodeURIComponent(txt) : "");
+      }
       default: return /^https?:\/\//.test(v) ? v : "https://" + v;
     }
   };
@@ -80,7 +83,7 @@
 
   const rolesEl = $("#roles");
   const list = $("#contacts");
-  const wa = $("#wa");
+  const pinned = $("#pinned");
 
   function renderTexts() {
   document.documentElement.lang = lang;
@@ -126,13 +129,16 @@
     list.appendChild(li);
   });
 
-  // WhatsApp
-  if (C.whatsapp) {
-    const txt = tr(C.whatsappText);
-    wa.href = "https://wa.me/" + String(C.whatsapp).replace(/\D/g, "") +
-      (txt ? "?text=" + encodeURIComponent(txt) : "");
+  // botón redondo (LinkedIn)
+  const P = C.pinned;
+  if (P && P.value) {
+    pinned.href = hrefFor(P);
+    pinned.dataset.type = P.type;
+    pinned.innerHTML = svg(P.type);
+    pinned.title = P.label || P.type;
+    pinned.setAttribute("aria-label", `${P.label || P.type}: ${labelFor(P)}`);
   } else {
-    wa.hidden = true;
+    pinned.hidden = true;
   }
 
   // CV
@@ -245,12 +251,12 @@
       L.push(`TITLE:${esc(oneLine(tr(roles[0].title)))}`);
       if (roles[0].orgs && roles[0].orgs[0]) L.push(`ORG:${esc(roles[0].orgs[0].name)}`);
     }
-    (C.contacts || []).forEach(c => {
+    [...(C.contacts || []), ...(C.pinned ? [C.pinned] : [])].forEach(c => {
       const v = String(c.value || "").trim();
       if (!v) return;
       if (c.type === "email") L.push(`EMAIL;TYPE=INTERNET:${v}`);
       else if (c.type === "phone") L.push(`TEL;TYPE=CELL:${v}`);
-      else if (c.type === "whatsapp") L.push(`X-SOCIALPROFILE;TYPE=whatsapp:${hrefFor(c)}`);
+      else if (c.type === "whatsapp") L.push(`X-SOCIALPROFILE;TYPE=whatsapp:https://wa.me/${v.replace(/\D/g, "")}`);
       else if (c.type === "web") L.push(`URL:${hrefFor(c)}`);
       else L.push(`X-SOCIALPROFILE;TYPE=${c.type}:${hrefFor(c)}`);
     });

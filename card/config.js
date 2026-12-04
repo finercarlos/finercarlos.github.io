@@ -23,8 +23,10 @@ window.CARD = {
   photo: "assets/foto.jpg",
   url: "https://finercarlos.github.io/card/",
 
-  // botón redondo de WhatsApp junto a "Save contact" (déjalo vacío para quitarlo)
-  whatsapp: "+34 608 54 41 36",
+  // botón redondo junto a "Guardar contacto" y "CV" (bórralo para quitarlo)
+  pinned: { type: "linkedin", value: "https://www.linkedin.com/in/finercarlos/", label: "LinkedIn" },
+
+  // mensaje que aparece ya escrito al abrir WhatsApp desde la tarjeta
   whatsappText: {
     en: "Hi Carlos! I got your contact from your card.",
     es: "¡Hola Carlos! Tengo tu contacto gracias a tu tarjeta.",
@@ -78,7 +80,7 @@ window.CARD = {
   contacts: [
     { type: "email", value: "carlos.caballeropanadero@gmail.com", short: { en: "Email", es: "Email", fr: "E-mail" } },
     { type: "phone", value: "+34 608 54 41 36", short: { en: "Call", es: "Llamar", fr: "Appeler" } },
-    { type: "linkedin", value: "https://www.linkedin.com/in/finercarlos/", short: "LinkedIn" },
+    { type: "whatsapp", value: "+34 608 54 41 36", short: "WhatsApp" },
     { type: "instagram", value: "https://instagram.com/workfiner", short: "Instagram", label: "@workfiner" }
   ]
 };

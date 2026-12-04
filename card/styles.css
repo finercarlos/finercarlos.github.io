@@ -639,9 +639,11 @@ a { -webkit-tap-highlight-color: transparent; }
           mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 .wa-btn:hover { transform: scale(1.06); color: #1f9d55; }
+.wa-btn[data-type="linkedin"]:hover { color: #0a66c2; }
+.wa-btn[data-type="instagram"]:hover { color: #d6249f; }
 .wa-btn:active { transform: scale(.94); }
 .wa-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.wa-btn .wa-phone { stroke-width: 1.1; fill: currentColor; fill-opacity: .12; }
+.wa-phone { stroke-width: 1.1; fill: currentColor; fill-opacity: .12; }
 .wa-btn[hidden] { display: none; }
 .save-btn span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .save-btn svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

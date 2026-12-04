@@ -2,7 +2,7 @@
    Guarda la tarjeta en el móvil la primera vez que se abre. Después:
    - con internet: siempre la versión más reciente (y la guarda);
    - sin internet o muy lenta: la copia guardada, al instante. */
-const CACHE = "card-v5";
+const CACHE = "card-v6";
 const FILES = [
   "./",
   "index.html",
