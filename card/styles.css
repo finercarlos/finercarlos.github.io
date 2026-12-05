@@ -1012,3 +1012,111 @@ a { -webkit-tap-highlight-color: transparent; }
   .cv-bar { padding: 10px 10px 10px 16px; }
   .cv-scroll { padding: 10px; }
 }
+
+/* ───────────── Varios botones redondos (LinkedIn + Portfolio) ───────────── */
+.pins { display: contents; }
+.pins[hidden] { display: none; }
+.wa-btn[data-type="web"]:hover { color: #5b5bd6; }
+.cta.many { gap: 8px; }
+@media (max-width: 420px) {
+  .cta.many .wa-btn, .cta.many .round-btn { width: 46px; height: 46px; align-self: center; }
+  .cta.many .save-btn { padding-left: 12px; padding-right: 12px; gap: 7px; }
+}
+
+/* ───────────── Menú de cuentas (Instagram personal / profesional) ───────────── */
+.actions li { position: relative; }
+.actions button.has-menu {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 4px 8px;
+  border-radius: 18px;
+  color: #2a2a33;
+  font-size: 11.5px;
+  font-weight: 500;
+  background: linear-gradient(170deg, rgba(255,255,255,.85), rgba(244,245,249,.6));
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.95),
+    0 0 0 1.5px rgba(190,194,205,.32),
+    0 8px 16px -10px rgba(30,30,70,.3),
+    inset 0 -2px 4px rgba(200,204,215,.25);
+  transition: transform .4s var(--spring), box-shadow .3s;
+}
+.actions button.has-menu:hover { transform: translateY(-3px); }
+.actions button.has-menu:active { transform: scale(.95); }
+.actions button.has-menu svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.actions button.has-menu[aria-expanded="true"] { color: #d6249f; }
+.acct-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 20;
+  min-width: 196px;
+  padding: 6px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255,255,255,.985), rgba(248,249,252,.97));
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+          backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    0 24px 48px -18px rgba(30,30,70,.45),
+    0 4px 10px -4px rgba(30,30,70,.18),
+    inset 0 1px 0 #fff;
+  transform: translateZ(60px);
+  transform-origin: 85% 100%;
+  animation: acct-in .32s var(--spring);
+}
+.acct-menu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: var(--chrome);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.acct-menu[hidden] { display: none; }
+.acct-menu a {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 8px 12px 8px 8px;
+  border-radius: 14px;
+  color: #1d1d1f;
+  text-decoration: none;
+  outline: none;
+  transition: background .2s;
+}
+.acct-menu a + a { margin-top: 2px; }
+.acct-menu a:hover, .acct-menu a:focus-visible { background: rgba(120,120,140,.1); }
+.acct-menu svg {
+  grid-row: span 2;
+  width: 34px; height: 34px;
+  padding: 7px;
+  border-radius: 50%;
+  fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  background: linear-gradient(160deg, #ffffff, #eef0f5);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.95), 0 0 0 1.5px rgba(190,194,205,.4), 0 5px 12px -6px rgba(30,30,70,.3);
+}
+.acct-menu b { font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+.acct-menu small { font-size: 12px; color: #86868b; line-height: 1.2; }
+@keyframes acct-in { from { opacity: 0; transform: translateZ(60px) translateY(6px) scale(.94); } }
+@media (prefers-reduced-motion: reduce) { .acct-menu { animation: none; } }
+.acct-menu a, .acct-menu a:hover, .acct-menu a:active {
+  box-shadow: none;
+  background: none;
+  transform: none;
+  font-size: inherit;
+  flex-direction: initial;
+  gap: 0;
+}
+.acct-menu a:hover, .acct-menu a:focus-visible { background: rgba(120,120,140,.1); }

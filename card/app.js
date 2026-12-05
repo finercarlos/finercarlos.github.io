@@ -85,6 +85,65 @@
   const list = $("#contacts");
   const pinned = $("#pinned");
 
+  const pins = [].concat(C.pinned || []).filter(p => p && p.value);
+
+  // botón con menú para elegir cuenta (p. ej. Instagram personal / profesional)
+  let openMenu = null;
+  function closeMenu() {
+    if (!openMenu) return;
+    openMenu.btn.setAttribute("aria-expanded", "false");
+    openMenu.menu.hidden = true;
+    openMenu = null;
+  }
+  function accountMenu(c) {
+    const wrap = document.createDocumentFragment();
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "has-menu";
+    btn.setAttribute("aria-haspopup", "menu");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-label", `${tr(c.short) || c.type}: ${c.accounts.map(x => x.label).join(", ")}`);
+    btn.innerHTML = `${svg(c.type)}<span></span>`;
+    $("span", btn).textContent = tr(c.short) || c.type;
+    const menu = document.createElement("div");
+    menu.className = "acct-menu";
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", t("chooseAccount"));
+    menu.hidden = true;
+    c.accounts.forEach(x => {
+      const a = document.createElement("a");
+      a.setAttribute("role", "menuitem");
+      a.href = hrefFor({ type: c.type, value: x.value });
+      a.target = "_blank"; a.rel = "noopener";
+      a.innerHTML = `${svg(c.type)}<b></b><small></small>`;
+      $("b", a).textContent = x.label || labelFor(x);
+      $("small", a).textContent = tr(x.note) || "";
+      a.addEventListener("click", () => setTimeout(closeMenu, 0));
+      menu.appendChild(a);
+    });
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const was = openMenu && openMenu.menu === menu;
+      closeMenu();
+      if (was) return;
+      menu.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+      openMenu = { btn, menu };
+      $("a", menu).focus({ preventScroll: true });
+    });
+    menu.addEventListener("keydown", (e) => {
+      const items = $$("a", menu), i = items.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus();
+      } else if (e.key === "Escape") { e.stopPropagation(); closeMenu(); btn.focus(); }
+    });
+    wrap.append(btn, menu);
+    return wrap;
+  }
+  document.addEventListener("click", (e) => { if (openMenu && !e.target.closest(".acct-menu")) closeMenu(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+
   function renderTexts() {
   document.documentElement.lang = lang;
 
@@ -118,6 +177,7 @@
   list.style.setProperty("--n", Math.min(contacts.length, 4) || 1);
   contacts.forEach(c => {
     const li = document.createElement("li");
+    if (c.accounts && c.accounts.length) { li.appendChild(accountMenu(c)); list.appendChild(li); return; }
     const a = document.createElement("a");
     a.href = hrefFor(c);
     if (/^https?:/.test(a.href)) { a.target = "_blank"; a.rel = "noopener"; }
@@ -129,17 +189,21 @@
     list.appendChild(li);
   });
 
-  // botón redondo (LinkedIn)
-  const P = C.pinned;
-  if (P && P.value) {
-    pinned.href = hrefFor(P);
-    pinned.dataset.type = P.type;
-    pinned.innerHTML = svg(P.type);
-    pinned.title = P.label || P.type;
-    pinned.setAttribute("aria-label", `${P.label || P.type}: ${labelFor(P)}`);
-  } else {
-    pinned.hidden = true;
-  }
+  // botones redondos (LinkedIn, Portfolio…)
+  pinned.textContent = "";
+  pins.forEach(P => {
+    const a = document.createElement("a");
+    a.className = "wa-btn";
+    a.href = hrefFor(P);
+    a.target = "_blank"; a.rel = "noopener";
+    a.dataset.type = P.type;
+    a.innerHTML = svg(P.type);
+    a.title = tr(P.label) || P.type;
+    a.setAttribute("aria-label", `${tr(P.label) || P.type}: ${labelFor(P)}`);
+    pinned.appendChild(a);
+  });
+  pinned.hidden = !pins.length;
+  $(".cta").classList.toggle("many", pins.length > 1);
 
   // CV
   const cv = C.cv && (C.cv[lang] || C.cv.en);
@@ -160,6 +224,9 @@
     const btn = $("[data-save]");
     const label = $("span", btn);
     btn.classList.remove("compact", "tight");
+    if (!btn.classList.contains("done")) label.textContent = t("save");
+    if (label.scrollWidth <= label.clientWidth) return;
+    if (!btn.classList.contains("done")) label.textContent = t("saveShort");
     if (label.scrollWidth <= label.clientWidth) return;
     btn.classList.add("compact");
     if (label.scrollWidth <= label.clientWidth) return;
@@ -251,7 +318,9 @@
       L.push(`TITLE:${esc(oneLine(tr(roles[0].title)))}`);
       if (roles[0].orgs && roles[0].orgs[0]) L.push(`ORG:${esc(roles[0].orgs[0].name)}`);
     }
-    [...(C.contacts || []), ...(C.pinned ? [C.pinned] : [])].forEach(c => {
+    [...(C.contacts || []), ...pins]
+      .flatMap(c => c.accounts ? c.accounts.map(x => ({ type: c.type, value: x.value })) : [c])
+      .forEach(c => {
       const v = String(c.value || "").trim();
       if (!v) return;
       if (c.type === "email") L.push(`EMAIL;TYPE=INTERNET:${v}`);
@@ -303,7 +372,7 @@
     const label = $("span", saveBtn);
     saveBtn.classList.add("done");
     label.textContent = t("saved");
-    setTimeout(() => { label.textContent = t("save"); saveBtn.classList.remove("done"); }, 2200);
+    setTimeout(() => { saveBtn.classList.remove("done"); fitSave(); }, 2200);
   });
 
   /* ───────────── Compartir enlace ───────────── */

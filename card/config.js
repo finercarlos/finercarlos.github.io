@@ -7,6 +7,7 @@
   · url:   la dirección pública de la tarjeta, la que abre el QR.
            Déjala vacía mientras pruebas: se usa la dirección actual.
   · roles: puestos y estudios. icon → work · camera · study
+  · pinned: botones redondos de la fila de abajo (LinkedIn, Portfolio…).
   · contacts: botones de contacto. Tipos →
            email · phone · whatsapp · linkedin · instagram · web · github · x
            "short" es el texto bajo el botón; "label" el que va en el contacto.
@@ -16,6 +17,10 @@
   · Salto de línea en un puesto: escribe \n donde quieras cortar.
   · cv:    el PDF y la vista previa de cada idioma (carpeta cv/).
 */
+// El teléfono se monta al cargar la página para que no aparezca escrito en el código
+// (los bots que recogen números leen el código sin ejecutarlo). Son tus dígitos al revés.
+const PHONE = "+" + [..."63144580643"].reverse().join("");
+
 window.CARD = {
   name: "Carlos Caballero Panadero",
   firstName: "Carlos",
@@ -23,8 +28,11 @@ window.CARD = {
   photo: "assets/foto.jpg",
   url: "https://finercarlos.github.io/card/",
 
-  // botón redondo junto a "Guardar contacto" y "CV" (bórralo para quitarlo)
-  pinned: { type: "linkedin", value: "https://www.linkedin.com/in/finercarlos/", label: "LinkedIn" },
+  // botones redondos junto a "Guardar contacto" y "CV" (borra uno para quitarlo)
+  pinned: [
+    { type: "linkedin", value: "https://www.linkedin.com/in/finercarlos/", label: "LinkedIn" },
+    { type: "web", value: "https://finercarlos.github.io/portfolio/", label: "Portfolio" }
+  ],
 
   // mensaje que aparece ya escrito al abrir WhatsApp desde la tarjeta
   whatsappText: {
@@ -79,8 +87,12 @@ window.CARD = {
 
   contacts: [
     { type: "email", value: "carlos.caballeropanadero@gmail.com", short: { en: "Email", es: "Email", fr: "E-mail" } },
-    { type: "phone", value: "+34 608 54 41 36", short: { en: "Call", es: "Llamar", fr: "Appeler" } },
-    { type: "whatsapp", value: "+34 608 54 41 36", short: "WhatsApp" },
-    { type: "instagram", value: "https://instagram.com/workfiner", short: "Instagram", label: "@workfiner" }
+    { type: "phone", value: PHONE, short: { en: "Call", es: "Llamar", fr: "Appeler" } },
+    { type: "whatsapp", value: PHONE, short: "WhatsApp" },
+    // accounts: al pulsar se abre un menú para elegir cuenta (el orden es el del menú)
+    { type: "instagram", short: "Instagram", accounts: [
+      { value: "https://instagram.com/finercarlos", label: "@finercarlos", note: { en: "Personal", es: "Personal", fr: "Personnel" } },
+      { value: "https://instagram.com/workfiner", label: "@workfiner", note: { en: "Professional", es: "Profesional", fr: "Professionnel" } }
+    ] }
   ]
 };

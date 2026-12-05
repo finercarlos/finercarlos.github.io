@@ -1,2 +1,4 @@
 User-agent: *
 Disallow: /card/cv/
+Disallow: /portfolio/cv/
+Disallow: /portfolio/al/
