@@ -224,9 +224,13 @@
     const btn = $("[data-save]");
     const label = $("span", btn);
     btn.classList.remove("compact", "tight");
-    if (!btn.classList.contains("done")) label.textContent = t("save");
+    const done = btn.classList.contains("done");
+    if (!done) label.textContent = t("save");
     if (label.scrollWidth <= label.clientWidth) return;
-    if (!btn.classList.contains("done")) label.textContent = t("saveShort");
+    btn.classList.add("compact");
+    if (label.scrollWidth <= label.clientWidth || done) return;
+    btn.classList.remove("compact");
+    label.textContent = t("saveShort");
     if (label.scrollWidth <= label.clientWidth) return;
     btn.classList.add("compact");
     if (label.scrollWidth <= label.clientWidth) return;
