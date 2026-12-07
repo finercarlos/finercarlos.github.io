@@ -74,9 +74,9 @@ window.CARD = {
     {
       icon: "study",
       title: {
-        en: "Master's Student in Digital Marketing",
+        en: "Pursuing a Master's in Digital Marketing",
         es: "Cursando Máster en Marketing Digital",
-        fr: "Étudiant en Master de Marketing Digital"
+        fr: "Master en Marketing Digital en cours"
       },
       orgs: [
         { name: "ESIC University", url: "https://www.esic.edu/" },
