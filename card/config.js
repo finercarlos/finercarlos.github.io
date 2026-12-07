@@ -75,7 +75,7 @@ window.CARD = {
       icon: "study",
       title: {
         en: "Master's Student in Digital Marketing",
-        es: "Estudiante del Máster en Marketing Digital",
+        es: "Cursando Máster en Marketing Digital",
         fr: "Étudiant en Master de Marketing Digital"
       },
       orgs: [
