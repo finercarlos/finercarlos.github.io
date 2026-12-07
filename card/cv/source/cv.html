@@ -70,6 +70,8 @@ body {
 .contact .sep { width: 1px; height: 15px; background: rgba(140,150,175,.35); }
 .contact .soc { color: #8a93aa; }
 .contact .soc span { color: #4b5570; margin-right: 5px; }
+.contact .soc .h2 { margin-left: 11px; }
+.contact a.mail { color: inherit; text-decoration: none; }
 
 /* ── Panel de cristal ── */
 .panel {
@@ -137,7 +139,9 @@ li strong, .note strong { font-weight: 500; color: #121a33; }
 html.bake body * { color: transparent !important; }
 html.bake .contact .soc span { color: transparent !important; }
 html.flat body { background: var(--bake) 0 0 / 794px 1123px no-repeat !important; }
-html.flat .photo, html.flat .panel { visibility: hidden; }
+html.flat .panel { visibility: hidden; }
+/* la foto va encima como imagen propia, a su resolución original (no dentro del fondo plano) */
+html.flat .photo { background: none !important; box-shadow: none !important; }
 html.flat .pill, html.flat .contact, html.flat .badge { background: none !important; box-shadow: none !important; }
 html.flat .contact .sep, html.flat .cols::before, html.flat li::before { visibility: hidden; }
 html.flat .job + .job { border-top-color: transparent; }
@@ -358,9 +362,9 @@ document.getElementById("root").innerHTML = `
   <div class="langs">${t.langs.map(([a, b]) => `<div class="pill">${a} <b>${b}</b></div>`).join("")}</div>
   <div class="contact">
     ${new URLSearchParams(location.search).has("nophone") ? "" : `<span>+34 608 54 41 36</span><span class="sep"></span>`}
-    <span>carlos.caballeropanadero@gmail.com</span><span class="sep"></span>
+    <a class="mail" href="mailto:carlos.caballeropanadero@gmail.com">carlos.caballeropanadero@gmail.com</a><span class="sep"></span>
     <span>${t.city}</span><span class="sep"></span>
-    <span class="soc"><span>@finercarlos</span>TikTok · Instagram · LinkedIn</span>
+    <span class="soc"><span>@finercarlos</span>LinkedIn<span class="h2">@workfiner</span>Instagram</span>
   </div>
   <div class="panel"></div>
   <div class="cols">
