@@ -2,6 +2,7 @@
   Genera el CV en PDF (y una imagen para la vista previa) en cada idioma.
 
     node render.js <carpeta de cv.html> <carpeta de salida> en es fr
+    NOPHONE=1 node render.js ...   → versión sin teléfono (la del portfolio)
 
   El PDF se hace en dos pasos para que no salgan rectángulos en algunos lectores:
   1) se saca el fondo (sombras, foto, paneles) como una imagen plana, sin texto;
@@ -21,7 +22,7 @@ const [,, dir, out, ...langs] = process.argv;
   const ready = async (page) => { await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300); };
 
   for (const l of langs) {
-    const base = `file://${path.resolve(dir)}/cv.html?lang=${l}`;
+    const base = `file://${path.resolve(dir)}/cv.html?lang=${l}` + (process.env.NOPHONE ? '&nophone' : '');
 
     // vista previa (tal cual se ve) + comprobación de que cabe
     await p.goto(base); await ready(p);

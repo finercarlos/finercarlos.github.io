@@ -357,7 +357,7 @@ document.getElementById("root").innerHTML = `
   <div class="photo"><img src="img/photo.jpg" alt=""></div>
   <div class="langs">${t.langs.map(([a, b]) => `<div class="pill">${a} <b>${b}</b></div>`).join("")}</div>
   <div class="contact">
-    <span>+34 608 54 41 36</span><span class="sep"></span>
+    ${new URLSearchParams(location.search).has("nophone") ? "" : `<span>+34 608 54 41 36</span><span class="sep"></span>`}
     <span>carlos.caballeropanadero@gmail.com</span><span class="sep"></span>
     <span>${t.city}</span><span class="sep"></span>
     <span class="soc"><span>@finercarlos</span>TikTok · Instagram · LinkedIn</span>
