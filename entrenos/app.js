@@ -1,7 +1,7 @@
 /* Entrenos — app de registro de entrenamientos (PWA, datos en el propio móvil) */
 (function () {
   'use strict';
-  const VERSION = '17';
+  const VERSION = '18';
   const LS_W = 'entrenos.workouts.v1', LS_D = 'entrenos.draft.v1', LS_RM = 'entrenos.rms.v1', LS_SET = 'entrenos.settings.v1', LS_CALC = 'entrenos.calc.v1';
   const SEED_EX = ['Clean and jerk', 'Arrancada', 'Cargada', 'Coso', 'Peso muerto', 'Sentadilla 90', 'Hip thrust', 'Press banca', 'Gemelos barra', 'Jalón', 'Remo sentado'];
   const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -624,7 +624,7 @@
       x.value = fmtKg(tg);
     }
     if (num(x.value) == null) { toast('Escribe el peso en kg, ej. 52,5'); return; }
-    x.status = 'locked'; persistDraft(); render();
+    x.status = 'locked'; persistDraft(); render(); restAfterGym();
     const next = [...document.querySelectorAll('input[data-act="gval"]:not([disabled])')].find(n => (+n.dataset.i > i || (+n.dataset.i === i && +n.dataset.j > j)) && !n.value);
     if (next) next.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
@@ -662,7 +662,7 @@
             const rs = m[2] ? m[2].split('+').map(q => +q.trim()) : null;
             xs.forEach((x, t) => { x.value = fmtKg(+m[1]); const rd = rs ? rs[Math.min(t, rs.length - 1)] : null; x.repsDone = rd != null && rd !== +x.reps ? rd : null; x.status = 'locked'; });
           }
-        } else { const all = xs.every(x => x.status === 'locked'); xs.forEach(x => { x.status = all ? 'pending' : 'locked'; }); if (!all) popKey('g' + i + '-' + n); }
+        } else { const all = xs.every(x => x.status === 'locked'); xs.forEach(x => { x.status = all ? 'pending' : 'locked'; }); if (!all) { popKey('g' + i + '-' + n); setTimeout(restAfterGym, 0); } }
         { const before = S._gb; persistDraft(); render(); } return true;
       }
       case 'gskip': { const x = w.lifts[i].sets[j]; x.status = x.status === 'skipped' ? 'pending' : 'skipped'; persistDraft(); render(); return true; }
@@ -676,7 +676,7 @@
         persistDraft(); render(); return true;
       }
       case 'grm': { const l = w.lifts[i]; const e = rmFor(l.ref || l.name); if (askRM(e ? e.name : (l.ref || l.name), e && e.rm)) render(); return true; }
-      case 'achip': { const v = w.applied[+el.dataset.g].variants[+el.dataset.v]; const k = +el.dataset.k; v.done[k] = !v.done[k]; persistDraft(); render(); return true; }
+      case 'achip': { const v = w.applied[+el.dataset.g].variants[+el.dataset.v]; const k = +el.dataset.k; v.done[k] = !v.done[k]; persistDraft(); render(); if (v.done[k]) restAfterGym(); return true; }
     }
     return false;
   }
@@ -851,7 +851,7 @@
       <div class="row"><input class="field grow" id="loc-q" placeholder="Ciudad (ej. Sevilla)" autocomplete="off"><button class="btn" data-act="setloc">Buscar</button></div>
       <button class="addrep" data-act="geoloc">${ic('pin')} Usar mi ubicación actual</button></div>
       <div class="card"><b>Apariencia</b><div class="chips" style="margin:8px 0 0">${[['auto', 'auto', 'Automático'], ['light', 'sun', 'Claro'], ['dark', 'moon', 'Oscuro']].map(([v, i, l]) => `<button class="chip ${th === v ? 'on' : ''}" data-act="theme" data-v="${v}">${ic(i)} ${l}</button>`).join('')}</div></div>
-      <div class="card"><b>Temporizador de descanso</b><p class="small muted" style="margin:4px 0 8px">Al bloquear una serie que trae descanso (2', 1'30", 90"…), arranca una cuenta atrás con aviso al terminar.</p><div class="chips">${[[false, 'Activado'], [true, 'Desactivado']].map(([v, l]) => `<button class="chip ${!!settings.noRest === v ? 'on' : ''}" data-act="restopt" data-v="${v ? 1 : 0}">${l}</button>`).join('')}</div></div>
+      <div class="card"><b>Temporizador de descanso</b><p class="small muted" style="margin:4px 0 8px">Solo en gimnasio. Al completar una serie arranca una cuenta atrás con aviso al terminar. Usa el descanso de las notas del entrenador; si no hay, este:</p><div class="chips">${[[false, 'Activado'], [true, 'Desactivado']].map(([v, l]) => `<button class="chip ${!!settings.noRest === v ? 'on' : ''}" data-act="restopt" data-v="${v ? 1 : 0}">${l}</button>`).join('')}</div>${settings.noRest ? '' : `<div class="chips" style="margin-top:8px">${[60, 90, 120, 180].map(v => `<button class="chip ${(settings.gymRest || 90) === v ? 'on' : ''}" data-act="restdur" data-v="${v}">${v < 120 ? v + ' s' : v / 60 + ' min'}</button>`).join('')}</div>`}</div>
       <div class="card"><b>Leer fotos con IA (Claude)</b>
       <p class="small muted">Para pasar a texto las fotos de la pizarra o la libreta, la app usa Claude, la IA de Anthropic. Necesitas una clave de API propia: créala en <b>console.anthropic.com</b> → API Keys y pégala aquí. Cada foto cuesta unos 2-4 céntimos y se cobra en tu cuenta de Anthropic. Te recomiendo ponerle un límite de gasto mensual en la consola.</p>
       <p class="small muted">La clave se guarda solo en este móvil y únicamente se envía a Anthropic al leer una foto.</p>
@@ -1704,13 +1704,17 @@
     const ac = R.ac; if (!ac) return;
     try { [0, .18].forEach(d => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ac.destination); const t = ac.currentTime + d; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .14); o.start(t); o.stop(t + .16); }); } catch (e) {}
   }
-  // Tras bloquear una serie: el descanso de esa serie o, si es la última del bloque, el descanso entre bloques.
-  function restAfterRep(p, b, r) {
-    if (settings.noRest) return;
-    const part = draft.workout.parts[p], bl = part.blocks[b], rep = bl.reps[r];
-    const last = r === bl.reps.length - 1;
-    const sec = restSec(rep.rest) ?? (last && b < part.blocks.length - 1 ? restSec(bl.restAfter) : null);
-    if (sec) startRest(sec);
+  // Solo en gimnasio: tras completar una serie, el descanso que puso el entrenador en sus notas
+  // («descanso 2'», «rec 90"») o, si no puso ninguno, el elegido en Ajustes (90 s por defecto).
+  function gymRestSec(w) {
+    const txt = [...(w.notes || []), w.raw || ''].join('\n');
+    const m = txt.match(/(?:descanso|descansar|recuperaci[oó]n|recu|rec\.?)\s*(?:de|entre series)?\s*:?\s*([^,;\n]{1,20})/i);
+    return (m && restSec(m[1])) || settings.gymRest || 90;
+  }
+  function restAfterGym() {
+    const w = draft.workout; if (settings.noRest || !w || w.type !== 'gym') return;
+    const pr = progress(w); if (pr.tot && pr.done >= pr.tot) return;
+    startRest(gymRestSec(w));
   }
   function checkComplete(before) {
     const w = draft.workout; if (!w) return;
@@ -1734,7 +1738,6 @@
     if (!rep.value.trim()) { toast('Escribe primero el ' + (rep.unit === 'm' ? 'resultado' : 'tiempo')); document.getElementById(`in-${p}-${b}-${r}`).focus(); return; }
     if (rep.unit !== 'm' && repSec(rep) == null) { toast('No entiendo ese tiempo. Ej: 52,4 · 1,02,5 · 2:45'); return; }
     const before = progress(draft.workout).done; rep.status = 'locked'; popKey(`${p}-${b}-${r}`); persistDraft(); render(); focusNext(p, b, r); checkComplete(before);
-    if (progress(draft.workout).done < progress(draft.workout).tot) restAfterRep(p, b, r);
   }
 
   function onClick(e) {
@@ -1826,6 +1829,7 @@
       case 'pbadd': if (askPB(null)) render(); break;
       case 'pbedit': { const pb = pbs.find(x => x.id === el.dataset.id); if (pb && askPB(pb)) render(); break; }
       case 'pbdel': if (confirm('¿Borrar esta marca?')) { pbs = pbs.filter(x => x.id !== el.dataset.id); save(LS_PB, pbs); render(); } break;
+      case 'restdur': settings.gymRest = +el.dataset.v; save(LS_SET, settings); render(); break;
       case 'restopt': settings.noRest = el.dataset.v === '1'; save(LS_SET, settings); if (settings.noRest) stopRest(); render(); break;
       case 'theme': settings.theme = el.dataset.v; S.themeOverride = null; save(LS_SET, settings); applyTheme(); render(); break;
       case 'qtheme': S.themeOverride = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'; applyTheme(); render(); break;

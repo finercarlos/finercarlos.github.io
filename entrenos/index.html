@@ -334,7 +334,8 @@ nav button.on{color:var(--acc-t)!important}
 @keyframes chk{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
 .rep.pop,.grow-row.pop{animation:pop .42s cubic-bezier(.2,.9,.3,1.2)}
 .grow-row.pop .gchk,.rep.pop .ib.lock{animation:chk .4s ease-out}
-@keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* sin opacidad: un contenedor semitransparente apaga el cristal (backdrop-filter) de las tarjetas y en iPhone tardaba ~1 s en volver */
+@keyframes enter{from{transform:translateY(8px)}to{transform:none}}
 #app.enter{animation:enter .28s ease-out}
 .confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:100}
 .btn,.chip,.grow-row,.hbtn,nav button,.wo,.opt{transition:transform .12s ease}
@@ -374,8 +375,8 @@ nav button.on{color:var(--acc-t)!important}
 <div class="toast" id="toast"></div>
 <input type="file" id="importfile" accept="application/json,.json" hidden>
 <input type="file" id="photofile" accept="image/*" multiple hidden>
-<script src="parser.js?v=17"></script>
-<script src="gym-parser.js?v=17"></script>
-<script src="app.js?v=17"></script>
+<script src="parser.js?v=18"></script>
+<script src="gym-parser.js?v=18"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>
