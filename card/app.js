@@ -343,9 +343,16 @@
   }
 
   const saveBtn = $("[data-save]");
+  const wait = ms => new Promise(r => setTimeout(r, ms));
   saveBtn.addEventListener("click", async (e) => {
     e.stopPropagation();
+    if (saveBtn.classList.contains("busy")) return;
+    // 1 · pulsar: se encoge  2 · generar: anillo de progreso  3 · hecho: ✓ con rebote
+    if (!$(".spin", saveBtn)) saveBtn.insertAdjacentHTML("beforeend", '<i class="spin" aria-hidden="true"></i>');
+    saveBtn.classList.add("busy");
+    const t0 = performance.now();
     const text = await buildVCard();
+    if (!reduceMotion) await wait(Math.max(0, 650 - (performance.now() - t0)));
     const blob = new Blob([text], { type: "text/vcard;charset=utf-8" });
     const fileName = (C.name || "contact").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase() + ".vcf";
@@ -374,6 +381,7 @@
     }
 
     const label = $("span", saveBtn);
+    saveBtn.classList.remove("busy");
     saveBtn.classList.add("done");
     label.textContent = t("saved");
     setTimeout(() => { saveBtn.classList.remove("done"); fitSave(); }, 2200);
@@ -463,6 +471,7 @@
 
   document.addEventListener("mouseleave", () => { lastInput = 0; });
 
+  const vel = {};
   function frame(t) {
     // sin interacción: flota suavemente, como respirando
     if (!on3d) {
@@ -476,18 +485,30 @@
       target.mx = .5 + Math.sin(s * .55) * .25;
       target.my = .4 + Math.cos(s * .42) * .15;
     }
-    const k = .075;
-    for (const key in target) cur[key] += (target[key] - cur[key]) * k;
+    // Muelle con inercia: al soltar, la tarjeta se pasa un poco y vuelve, como un objeto real.
+    // (Antes: suavizado exponencial, que frena en seco.)
+    for (const key in target) {
+      vel[key] = ((vel[key] || 0) + (target[key] - cur[key]) * .022) * .88;
+      cur[key] += vel[key];
+      if (Math.abs(target[key] - cur[key]) < .003 && Math.abs(vel[key]) < .003) { cur[key] = target[key]; vel[key] = 0; }
+    }
 
-    tilt.style.transform = `scale(${fit.toFixed(4)}) rotateX(${cur.rx.toFixed(3)}deg) rotateY(${cur.ry.toFixed(3)}deg)`;
-    root.style.setProperty("--mx", cur.mx.toFixed(4));
-    root.style.setProperty("--my", cur.my.toFixed(4));
-    root.style.setProperty("--px", cur.px.toFixed(4));
-    root.style.setProperty("--py", cur.py.toFixed(4));
-    root.style.setProperty("--ang", (cur.mx * 220 + cur.my * 90).toFixed(2));
-    requestAnimationFrame(frame);
+    // Solo se toca el DOM si algo ha cambiado: quieta (3D apagado o en reposo) no repinta nada.
+    const tf = `scale(${fit.toFixed(4)}) rotateX(${cur.rx.toFixed(3)}deg) rotateY(${cur.ry.toFixed(3)}deg)`;
+    if (tf !== lastTf) {
+      lastTf = tf;
+      tilt.style.transform = tf;
+      root.style.setProperty("--mx", cur.mx.toFixed(4));
+      root.style.setProperty("--my", cur.my.toFixed(4));
+      root.style.setProperty("--px", cur.px.toFixed(4));
+      root.style.setProperty("--py", cur.py.toFixed(4));
+      root.style.setProperty("--ang", (cur.mx * 220 + cur.my * 90).toFixed(2));
+    }
+    raf = document.hidden ? 0 : requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  let lastTf = "", raf = requestAnimationFrame(frame);
+  // Con la pestaña oculta el bucle se detiene del todo y vuelve al regresar.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !raf) raf = requestAnimationFrame(frame); });
 
   /* ───────────── Vertical / horizontal ───────────── */
   const layoutBtns = $$("[data-layout]");

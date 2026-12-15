@@ -1122,3 +1122,17 @@ a { -webkit-tap-highlight-color: transparent; }
   gap: 0;
 }
 .acct-menu a:hover, .acct-menu a:focus-visible { background: rgba(120,120,140,.1); }
+
+/* ── Guardar contacto en tres tiempos ── */
+.save-btn .spin {
+  position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; border-radius: 50%; opacity: 0; pointer-events: none;
+  border: 2.5px solid color-mix(in srgb, currentColor 18%, transparent); border-top-color: currentColor;
+}
+.save-btn.busy { transform: scale(.94); pointer-events: none; }
+.save-btn.busy > span, .save-btn.busy > svg { opacity: 0; }
+.save-btn.busy .spin { opacity: 1; animation: save-spin .7s linear infinite; }
+@keyframes save-spin { to { transform: rotate(360deg); } }
+.save-btn.done { background: linear-gradient(180deg, #3cc463, #2aa64f); color: #fff; }
+.save-btn.done { animation: save-pop .6s linear(0, .33 9%, .82 20%, 1.06 30%, 1.09 37%, 1.03 50%, .99 65%, 1); }
+@keyframes save-pop { from { transform: scale(.86); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .save-btn.busy .spin, .save-btn.done { animation: none; } }
