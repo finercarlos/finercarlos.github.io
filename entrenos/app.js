@@ -1,7 +1,7 @@
 /* Entrenos — app de registro de entrenamientos (PWA, datos en el propio móvil) */
 (function () {
   'use strict';
-  const VERSION = '16';
+  const VERSION = '17';
   const LS_W = 'entrenos.workouts.v1', LS_D = 'entrenos.draft.v1', LS_RM = 'entrenos.rms.v1', LS_SET = 'entrenos.settings.v1', LS_CALC = 'entrenos.calc.v1';
   const SEED_EX = ['Clean and jerk', 'Arrancada', 'Cargada', 'Coso', 'Peso muerto', 'Sentadilla 90', 'Hip thrust', 'Press banca', 'Gemelos barra', 'Jalón', 'Remo sentado'];
   const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -851,6 +851,7 @@
       <div class="row"><input class="field grow" id="loc-q" placeholder="Ciudad (ej. Sevilla)" autocomplete="off"><button class="btn" data-act="setloc">Buscar</button></div>
       <button class="addrep" data-act="geoloc">${ic('pin')} Usar mi ubicación actual</button></div>
       <div class="card"><b>Apariencia</b><div class="chips" style="margin:8px 0 0">${[['auto', 'auto', 'Automático'], ['light', 'sun', 'Claro'], ['dark', 'moon', 'Oscuro']].map(([v, i, l]) => `<button class="chip ${th === v ? 'on' : ''}" data-act="theme" data-v="${v}">${ic(i)} ${l}</button>`).join('')}</div></div>
+      <div class="card"><b>Temporizador de descanso</b><p class="small muted" style="margin:4px 0 8px">Al bloquear una serie que trae descanso (2', 1'30", 90"…), arranca una cuenta atrás con aviso al terminar.</p><div class="chips">${[[false, 'Activado'], [true, 'Desactivado']].map(([v, l]) => `<button class="chip ${!!settings.noRest === v ? 'on' : ''}" data-act="restopt" data-v="${v ? 1 : 0}">${l}</button>`).join('')}</div></div>
       <div class="card"><b>Leer fotos con IA (Claude)</b>
       <p class="small muted">Para pasar a texto las fotos de la pizarra o la libreta, la app usa Claude, la IA de Anthropic. Necesitas una clave de API propia: créala en <b>console.anthropic.com</b> → API Keys y pégala aquí. Cada foto cuesta unos 2-4 céntimos y se cobra en tu cuenta de Anthropic. Te recomiendo ponerle un límite de gasto mensual en la consola.</p>
       <p class="small muted">La clave se guarda solo en este móvil y únicamente se envía a Anthropic al leer una foto.</p>
@@ -1664,6 +1665,53 @@
     if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
   }
   function popKey(k) { S.pop = k; setTimeout(() => { if (S.pop === k) S.pop = null; }, 700); }
+
+  // ---------- temporizador de descanso ----------
+  // Lee el descanso que escribió el entrenador: 2' · 1'30" · 90" · 90 s · 3 min · 1:30. Si no hay tiempo («andando»), nada.
+  function restSec(txt) {
+    const t = String(txt || '').toLowerCase().replace(/,/g, '.');
+    let m = t.match(/(\d+):(\d{1,2})/); if (m) return +m[1] * 60 + +m[2];
+    m = t.match(/(\d+(?:\.\d+)?)\s*(?:'(?!')|’|min)\s*(?:(\d+)\s*(?:"|''|”|s\b|seg)?)?/); if (m) return Math.round(+m[1] * 60) + (m[2] ? +m[2] : 0);
+    m = t.match(/(\d+)\s*(?:"|''|”|s\b|seg)/); if (m) return +m[1];
+    return null;
+  }
+  const R = { el: null, end: 0, total: 0, tick: null, ac: null };
+  function restUI() {
+    if (R.el) return R.el;
+    const el = document.createElement('div'); el.className = 'restpill'; el.setAttribute('role', 'timer'); el.setAttribute('aria-live', 'off');
+    el.innerHTML = `<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="trk" cx="22" cy="22" r="18"/><circle class="arc" cx="22" cy="22" r="18" pathLength="1"/></svg>
+      <div class="rinfo"><small>Descanso</small><b class="rt">0:00</b></div>
+      <button class="rbtn" data-r="+15" aria-label="Sumar 15 segundos">+15 s</button><button class="rbtn pri" data-r="skip">Saltar</button>`;
+    el.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; if (b.dataset.r === 'skip') stopRest(); else { R.end += 15000; R.total += 15; drawRest(); } });
+    document.body.appendChild(el); R.el = el; return el;
+  }
+  function drawRest() {
+    const left = Math.max(0, Math.ceil((R.end - Date.now()) / 1000));
+    R.el.querySelector('.rt').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+    R.el.querySelector('.arc').style.strokeDashoffset = String(1 - left / R.total);
+    R.el.classList.toggle('last', left <= 5);
+    if (left === 0) { stopRest(); beep(); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); toast('¡A por la siguiente!'); }
+  }
+  function startRest(sec) {
+    if (!sec || sec < 5 || sec > 1800) return;
+    restUI(); R.total = sec; R.end = Date.now() + sec * 1000;
+    try { R.ac = R.ac || new (window.AudioContext || window.webkitAudioContext)(); R.ac.resume && R.ac.resume(); } catch (e) {}
+    clearInterval(R.tick); R.tick = setInterval(drawRest, 250); drawRest();
+    void R.el.offsetWidth; R.el.classList.add('on'); // fuerza el estilo inicial para que la entrada se anime
+  }
+  function stopRest() { clearInterval(R.tick); R.tick = null; if (R.el) R.el.classList.remove('on'); }
+  function beep() {
+    const ac = R.ac; if (!ac) return;
+    try { [0, .18].forEach(d => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ac.destination); const t = ac.currentTime + d; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .14); o.start(t); o.stop(t + .16); }); } catch (e) {}
+  }
+  // Tras bloquear una serie: el descanso de esa serie o, si es la última del bloque, el descanso entre bloques.
+  function restAfterRep(p, b, r) {
+    if (settings.noRest) return;
+    const part = draft.workout.parts[p], bl = part.blocks[b], rep = bl.reps[r];
+    const last = r === bl.reps.length - 1;
+    const sec = restSec(rep.rest) ?? (last && b < part.blocks.length - 1 ? restSec(bl.restAfter) : null);
+    if (sec) startRest(sec);
+  }
   function checkComplete(before) {
     const w = draft.workout; if (!w) return;
     const pr = progress(w); if (pr.tot && pr.done === pr.tot && before < pr.tot) setTimeout(celebrate, 120);
@@ -1686,6 +1734,7 @@
     if (!rep.value.trim()) { toast('Escribe primero el ' + (rep.unit === 'm' ? 'resultado' : 'tiempo')); document.getElementById(`in-${p}-${b}-${r}`).focus(); return; }
     if (rep.unit !== 'm' && repSec(rep) == null) { toast('No entiendo ese tiempo. Ej: 52,4 · 1,02,5 · 2:45'); return; }
     const before = progress(draft.workout).done; rep.status = 'locked'; popKey(`${p}-${b}-${r}`); persistDraft(); render(); focusNext(p, b, r); checkComplete(before);
+    if (progress(draft.workout).done < progress(draft.workout).tot) restAfterRep(p, b, r);
   }
 
   function onClick(e) {
@@ -1777,6 +1826,7 @@
       case 'pbadd': if (askPB(null)) render(); break;
       case 'pbedit': { const pb = pbs.find(x => x.id === el.dataset.id); if (pb && askPB(pb)) render(); break; }
       case 'pbdel': if (confirm('¿Borrar esta marca?')) { pbs = pbs.filter(x => x.id !== el.dataset.id); save(LS_PB, pbs); render(); } break;
+      case 'restopt': settings.noRest = el.dataset.v === '1'; save(LS_SET, settings); if (settings.noRest) stopRest(); render(); break;
       case 'theme': settings.theme = el.dataset.v; S.themeOverride = null; save(LS_SET, settings); applyTheme(); render(); break;
       case 'qtheme': S.themeOverride = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'; applyTheme(); render(); break;
       case 'wtag': S.tagWeek = S.tagWeek === el.dataset.k ? null : el.dataset.k; render(); break;

@@ -343,6 +343,23 @@ nav button.on{color:var(--acc-t)!important}
 @media print{body::before,body::after{display:none}}
 
 @media print{header,nav,.noprint,.toast{display:none!important}body{background:#fff;color:#000;padding:0}main{max-width:none;padding:0}.card{background:#fff;border:1px solid #bbb;break-inside:avoid;color:#000}.muted,.small.muted,.tiny.muted{color:#444!important}.stat div{background:#f2f2f2}}
+
+/* Temporizador de descanso: píldora flotante encima de la barra de pestañas */
+.restpill{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));z-index:40;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:999px;background:var(--toast);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.25);color:var(--txt);
+  transform:translate(-50%,24px) scale(.9);opacity:0;pointer-events:none;transition:opacity .2s,transform .5s linear(0,.25 7%,.62 15%,.98 26%,1.09 34%,1.08 42%,1.02 55%,.99 70%,1)}
+.restpill.on{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
+.restpill svg{width:40px;height:40px;transform:rotate(-90deg);flex:none}
+.restpill circle{fill:none;stroke-width:4}
+.restpill .trk{stroke:var(--line)}
+.restpill .arc{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .25s linear}
+.restpill.last .arc{stroke:var(--ok)}
+.restpill .rinfo{display:flex;flex-direction:column;line-height:1.1;min-width:52px}
+.restpill .rinfo small{font-size:11px;color:var(--mut);font-weight:600}
+.restpill .rt{font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.restpill.last .rt{color:var(--ok)}
+.restpill .rbtn{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:999px;padding:9px 13px;font-weight:700;font-size:14px;white-space:nowrap}
+.restpill .rbtn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (prefers-reduced-motion:reduce){.restpill,.restpill .arc{transition:none}}
 </style>
 </head>
 <body>
@@ -357,8 +374,8 @@ nav button.on{color:var(--acc-t)!important}
 <div class="toast" id="toast"></div>
 <input type="file" id="importfile" accept="application/json,.json" hidden>
 <input type="file" id="photofile" accept="image/*" multiple hidden>
-<script src="parser.js?v=16"></script>
-<script src="gym-parser.js?v=16"></script>
-<script src="app.js?v=16"></script>
+<script src="parser.js?v=17"></script>
+<script src="gym-parser.js?v=17"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>
