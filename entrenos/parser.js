@@ -281,7 +281,8 @@
     const pm = pieces.map(x => x.match(PIECE));
     if (pm.length && pm.every(x => x && okDist(+x[1]) && !/^\s*-\s*\d/.test(x[2]))) {
       const reps = pm.map(x => {
-        const note = clean(x[2].replace(/[*()]/g, ' ')).replace(/^de\s+(?=parado|lanzad)/i, 'de ');
+        const note = clean(x[2].replace(/[*()]/g, ' ')).replace(/^de\s+(?=parado|lanzad)/i, 'de ')
+          .replace(/\bcaña\s+(?:de\s+)?parado\b/i, 'a tope, de parado').replace(/\bcaña\b/i, 'a tope').replace(/lanzado en sentido contrario/i, 'lanzado, al revés');
         return { dist: +x[1], note: note.length > 60 ? note.slice(0, 58) + '…' : note, optional: (paren && pm.length === 1) || OPTIONAL_RE.test(x[2]) };
       });
       return { reps, rests: /recu|descanso/i.test(c) ? restList(c) : [], single: reps.length === 1 };
@@ -410,6 +411,9 @@
           raw.push({ type: 'task', title: cap(task[1]) + (dur ? ' · ' + dur[1] + ' min' : ''), important: /obligatori|imprescindible|important/i.test(nl), optional: /si (puedes|da tiempo|pod[eé]is)|opcional/i.test(nl), text: line });
           return;
         }
+        // "Gente de 200 y 400 … hacen los 80 de curva con tacos": solo para velocidad larga
+        const cv = nl.match(/gente de (\d+) y (\d+).*?\b(\d{2,3})\s+(?:metros\s+)?(?:de|en)\s+curva(\s+con\s+tacos)?/i);
+        if (cv) sec.variants.push({ name: 'Velocidad larga (' + cv[1] + '-' + cv[2] + ')', map: {}, notes: { [cv[3]]: 'en curva' + (cv[4] ? ', con tacos' : '') } });
         // nota sobre una distancia: "Todas las series de 90 metros … in and outs"
         const rn = nl.match(/series de (\d{2,4})\s*(?:m|metros)\b.*?\b(in and outs?|in & outs?|progresiv\w*|lanzad\w*|de parado)/i);
         if (rn) sec.repNotes[rn[1]] = /in/i.test(rn[2]) ? 'in & out' : rn[2].toLowerCase();

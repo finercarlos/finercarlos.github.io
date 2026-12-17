@@ -166,7 +166,13 @@
         return;
       }
 
-      if (mode === 'drags') { dragLine(c); out.dragLines.push(c); }
+      if (mode === 'drags') {
+        // "Medio fondo y fondo - 3 x 150, soltamos paracas…": una opción por grupo
+        const og = c.match(/^[-•\s]*((?:medio\s*fondo|fondo|velocidad|vallas|lanzador|saltador|velocistas|fondistas)[^:]*?)(?:\s+-\s+|\s*:\s*)(.+)$/i);
+        const ox = og && og[2].match(/(\d+)\s*x\s*(\d{2,4})/i);
+        if (og && ox) { (out.outside = out.outside || []).push({ g: cap(og[1].trim()), text: og[2], count: +ox[1], dist: +ox[2] }); return; }
+        dragLine(c); out.dragLines.push(c);
+      }
     });
 
     function dragLine(c) {
@@ -189,6 +195,7 @@
       });
     });
     if (out.drags && !out.drags.blocks) out.drags = null;
+    const rt = t.match(/nuevo\s+rm\s+con\s+la\s+(?:serie\s+)?de\s+(\d+)\s*rep/i); out.rmTest = rt ? +rt[1] : null;
     if (!out.scheme) out.scheme = [[10], [10], [10]];
     return out;
   }
