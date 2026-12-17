@@ -21,6 +21,8 @@
       .replace(/[”“″]/g, '"')
       .replace(/[–—]/g, '-')
       .replace(/×/g, 'x')
+      .replace(/[\u2060\u200b\u200c\u200d\u00ad]/g, '')
+      .replace(/(\d)\ufe0f?\u20e3/g, '#OPT$1 ')
       .replace(/ /g, ' ');
   }
   function clean(t) { // quita marcas de formato de WhatsApp
@@ -37,7 +39,35 @@
       const unit = Math.max(...nums) <= 10 ? "'" : '"';
       r = nums.join(unit + '-') + unit;
     }
-    return r.replace(/''/g, "'");
+    r = r.replace(/''/g, "'").replace(/^(\d+)-(\d+)(['"])$/, (m0, x, y, u) => x + u + '-' + y + u);
+    // "Recu 12-15\"" casi siempre son minutos
+    const sm = r.match(/^(\d+)"(?:-(\d+)")?$/); if (sm && +(sm[2] || sm[1]) <= 20 && +sm[1] >= 3) r = sm[1] + "'" + (sm[2] ? '-' + sm[2] + "'" : '');
+    return r;
+  }
+  // Lista de descansos escrita por el entrenador tras "recu(s)":
+  // "1' y 3', 5'" · "8 ó 10 - 6,8 - 10,12 - 6,8" · "8-de 12 a 15-10-8" · "4'-5'" (rango) · "3'-4'-5'"
+  function restItems(text) {
+    const m = String(text).match(/(?:recu\w*|descansos?)\s*(?:de\s+(?=\d)|:\s*)?((?:de\s+)?\d.*)$/im); if (!m) return null;
+    const tail = m[1].split(/[.;]|\bentre\b|\bm[ií]nimo\b|\ba ritmo\b|\bpor encima\b/i)[0];
+    const ITEM = /^\s*(de\s+\d+\s+a\s+\d+|\d+\s*(?:ó|o)\s*\d+(?!\s*[x\d])|\d+,\d+|\d+\s*(?:'\s*\d*\s*"?|"|\s*min\w*|\s*seg\w*)?)/i;
+    const items = [], seps = []; let rest = tail;
+    while (rest.trim()) {
+      const im = rest.match(ITEM); if (!im || !im[1].trim()) break;
+      items.push(im[1].trim()); rest = rest.slice(im[0].length);
+      const sm = rest.match(/^\s*(-|,\s|\s*\by\b|\/)\s*/); if (!sm) break;
+      seps.push(sm[1].trim() || 'y'); rest = rest.slice(sm[0].length);
+    }
+    if (!items.length) return null;
+    const one = it => {
+      let x;
+      if ((x = it.match(/^de\s+(\d+)\s+a\s+(\d+)/i))) return x[1] + "'-" + x[2] + "'";
+      if ((x = it.match(/^(\d+)\s*(?:ó|o)\s*(\d+)/i))) return x[1] + "'-" + x[2] + "'";
+      if ((x = it.match(/^(\d+),(\d+)$/))) return +x[2] > +x[1] && +x[2] <= 20 ? x[1] + "'-" + x[2] + "'" : x[1] + "'" + x[2] + '"';
+      return fmtRest(it);
+    };
+    const plain = it => /^\d+\s*(?:'|"|min\w*|seg\w*)?$/i.test(it);
+    if (items.length === 2 && seps[0] === '-' && plain(items[0]) && plain(items[1])) return [fmtRest(items[0] + '-' + items[1])];
+    return items.map(one);
   }
 
   // ---------- descansos ----------
@@ -106,6 +136,8 @@
       const key = m[2].toLowerCase().replace(/\s+/g, ' ');
       toks.push({ i: m.index, e: m.index + m[0].length, dists: [WORD_DIST[key]], count: n, countMax: n });
     }
+    const reNs = /\b(\d+)(?:\s*-\s*(\d+))?\s*(?:series|repeticiones|repes)\s+(?:de\s+)?(\d{2,5})\b(?!\s*['"])/gi;
+    while ((m = reNs.exec(t))) { const d = +m[3]; if (okDist(d) && +m[1] < 20) toks.push({ i: m.index, e: m.index + m[0].length, dists: [d], count: +m[1], countMax: +(m[2] || m[1]) }); }
     const reOne = /\b(?:serie|series|un|una|el|hacer)\s+(?:de\s+)?(\d{2,5})\b(?!\s*(?:['"]|min|seg|x\b|metros\s+lanz|al\b))/gi;
     while ((m = reOne.exec(t))) {
       const d = +m[1];
@@ -186,7 +218,12 @@
     if (letters.length < 4) return null;
     const upper = letters === letters.toUpperCase();
     const marked = /^[_*~]+.*[_*~]+$/.test(raw);
+    if (/ENTRENAMIENTO|SEMANA|\bSERIES\s+\d|SESI[OÓ]N|CALENTAMIENTO/i.test(txt) && !/^(velocidad|medio|fondo|vallas)/i.test(txt)) return null;
     if (upper && (marked || /^[A-ZÁÉÍÓÚÑ \-\/&]+$/.test(txt))) return txt;
+    // "Fondo:" · "Medio fondo:" · "Velocidad larga - medio fondo" · "Saltos/lanzamientos:"
+    const GW = /^(?:velocidad|medio|fondo|vallas|concursos|saltos?|lanzamientos?|lanzador@?(?:e?s)?|saltador@?(?:e?s)?|fondistas?|mediofondistas?|velocistas?|larga|corta|sprint|todos|grupo|y|o|de)$/i;
+    const words = txt.replace(/[:.]+$/, '').split(/[\s\-\/·,]+/).filter(Boolean);
+    if (txt.length <= 45 && !/\d/.test(txt) && words.length && words.every(w => GW.test(w)) && words.some(w => /velocidad|fondo|vallas|saltos?|lanzamientos?|concursos|sprint/i.test(w))) return txt.replace(/[:.]+$/, '');
     // "_- Series de velocidad:_" / "*Series de medio fondo:*"
     const t2 = txt.replace(/^[-•]\s*/, '');
     if (marked && /^[_*]/.test(raw) && t2.length <= 45 && (/:$/.test(clean(raw)) || /^[-•]/.test(txt)) && /^(series|grupo|velocidad|vallas|medio|fondo|saltos|lanz|sprint)/i.test(t2)) return t2;
@@ -197,6 +234,7 @@
 
   // lista de descansos: "Recus 3'-4'-5'" -> ["3'","4'","5'"]; "recu 4'-5'" -> ["4'-5'"]
   function restList(text) {
+    const ri = restItems(text); if (ri && ri.length) return ri;
     const m = text.match(/(?:recu\w*|descansos?)\s*(?:de\s*)?((?:\d+\s*(?:'\s*\d*\s*"?|")?\s*(?:-|\by\b|,|\/)\s*)+\d+\s*(?:'\s*\d*\s*"?|")?)/i);
     if (m) {
       const vals = m[1].split(/\s*(?:-|\by\b|,|\/)\s*/).map(v => v.trim()).filter(Boolean);
@@ -228,23 +266,40 @@
     return out.slice(0, n);
   }
 
+  const OPTIONAL_RE = /si todo (va )?bien|si se puede|si pod[eé]is|opcional|si las piernas|seg[uú]n c[oó]mo/i;
+  // Una línea de series. Admite "150-50 lanzado en sentido contrario-300", "180 de parado",
+  // "(120) si todo bien lanzado", "300 - 90 - 250", "3 x 50 (dos ⬆️ una ⬇️)", "2-3 series de 80"
   function rowLine(line) {
-    const c = norm(line).replace(/^[\s\-•(*_]+/, '');
+    let c = norm(line).replace(/^[\s\-•·*_]+/, '').replace(/^#OPT\d\s+/, '');
+    let paren = false;
+    if (/^\(\s*\d{2,4}\s*\)/.test(c)) { c = c.replace(/^\(\s*(\d{2,4})\s*\)/, '$1'); paren = true; }
+    c = c.replace(/^\(\s*(?=\d)/, '');
     if (!/^\d/.test(c)) return null;
+    const pre = c.split(/\brecu\w*|\bdescanso/i)[0];
+    const pieces = pre.split(/\s*[-+]\s*(?=\(?\d{2,4}(?![\d'"]|\s*(?:min|seg|['"]|x\b)))/);
+    const PIECE = /^\(?(\d{2,5})\b(?!\s*(?:x\b|['"%]|min|seg|kg|k\b))\s*(?:m\b|metros?\b)?\s*(.*?)\)?\s*$/i;
+    const pm = pieces.map(x => x.match(PIECE));
+    if (pm.length && pm.every(x => x && okDist(+x[1]) && !/^\s*-\s*\d/.test(x[2]))) {
+      const reps = pm.map(x => {
+        const note = clean(x[2].replace(/[*()]/g, ' ')).replace(/^de\s+(?=parado|lanzad)/i, 'de ');
+        return { dist: +x[1], note: note.length > 60 ? note.slice(0, 58) + '…' : note, optional: (paren && pm.length === 1) || OPTIONAL_RE.test(x[2]) };
+      });
+      return { reps, rests: /recu|descanso/i.test(c) ? restList(c) : [], single: reps.length === 1 };
+    }
     const toks = findTokens(c);
     if (!toks.length || toks[0].i > 1) return null;
     const reps = [];
     toks.forEach(k => { for (let x = 0; x < Math.max(k.countMax, 1); x++) k.dists.forEach(d => reps.push({ dist: d, optional: x >= k.count })); });
     const dirs = directions(c.slice(toks[0].e), reps.length);
     if (dirs) reps.forEach((r, i) => { r.dir = dirs[i]; });
-    return { reps, rests: /recu|descanso/i.test(c) ? restList(c) : [] };
+    return { reps, rests: /recu|descanso/i.test(c) ? restList(c) : [], single: false };
   }
 
   const GRP = /\(([^()]*\d[^()]*)\)\s*x\s*(\d+)(?:\s*-\s*(\d+))?|\b(\d+)(?:\s*-\s*(\d+))?\s*x\s*\(([^()]*)\)/i;
   const VERB = /\b(hacer|hacemos|haremos|hacéis|hareis|terminamos|terminar|termináis|acabamos|acabar|se hacen?|meter|metemos)\b/i;
 
   function repObj(r, rest, opt) {
-    return { dist: r.dist, label: String(r.dist) + (r.dir ? ' ' + r.dir : ''), unit: 'time', rest: rest || '', value: '', status: 'pending', optional: !!(opt || r.optional) };
+    return { dist: r.dist, label: String(r.dist) + (r.dir ? ' ' + r.dir : ''), unit: 'time', rest: rest || '', value: '', status: 'pending', optional: !!(opt || r.optional), note: r.note || '' };
   }
   function rowsBlocks(part) {
     const blocks = [];
@@ -253,13 +308,16 @@
         const reps = [];
         part.rows.forEach(row => { const L = row.rests.length ? row.rests : part.rests; row.reps.forEach((r, j) => reps.push(repObj(r, restAt(L, j)))); });
         if (reps.length) reps[reps.length - 1].rest = '';
-        blocks.push({ optional: s >= part.sets, restAfter: s < part.setsMax - 1 ? restAt(part.rests, 99) : '', reps });
+        blocks.push({ optional: s >= part.sets, restAfter: s < part.setsMax - 1 ? restAt(part.rests, 99) : '', note: (part.blockNotes || [])[s] || '', reps });
       }
     } else {
-      part.rows.forEach((row, ri) => {
-        const L = row.rests.length ? row.rests : part.rests;
-        const reps = row.reps.map((r, j) => repObj(r, j < row.reps.length - 1 ? restAt(L, j) : ''));
-        blocks.push({ optional: false, restAfter: ri < part.rows.length - 1 ? restAt(L, row.reps.length - 1) : '', reps });
+      part.groups.forEach((g, gi) => {
+        const flat = []; g.rows.forEach(row => flat.push(...row.reps));
+        const own = g.rows.length === 1 && g.rows[0].rests.length ? g.rows[0].rests : null;
+        const L = g.rests || own || (part.rests.length ? part.rests : null) || part.pending || [];
+        const reps = flat.map((r, j) => repObj(r, j < flat.length - 1 ? restAt(L, j) : ''));
+        const after = g.after || (g.rows.length > 1 ? '' : restAt(L, flat.length - 1));
+        blocks.push({ optional: false, restAfter: gi < part.groups.length - 1 ? after : '', reps });
       });
     }
     return blocks;
@@ -289,19 +347,40 @@
     flush();
 
     // 2) interpretar
-    let globalMul = null, globalSetRest = null, curRows = null;
-    const raw = [];
+    let globalMul = null, globalSetRest = null, curRows = null, lastRows = null, pendingRest = null;
+    const raw = []; sec.events = []; sec.repNotes = {};
+    const newRows = () => { curRows = { type: 'rows', grouped: false, title: 'Series', groups: [], rests: [], text: '', pending: pendingRest }; raw.push(curRows); lastRows = curRows; return curRows; };
+    const addRow = (row, line) => {
+      if (!curRows) newRows();
+      const gs = curRows.groups, last = gs[gs.length - 1];
+      if (row.single && last && last.open) last.rows.push(row);
+      else gs.push({ rows: [row], open: row.single, rests: null, after: null });
+      curRows.text += (curRows.text ? '\n' : '') + clean(line);
+    };
     units.forEach(u => {
       if (u.kind === 'din') { raw.push({ type: 'din', title: u.title, text: u.body.join('\n') }); curRows = null; return; }
       const ptext = norm(u.lines.join('\n'));
-      const g = ptext.match(GRP);
+      let g = ptext.match(GRP);
+      // "(150-50 … \n 150-50 …-220)" con el número de bloques fuera: "2 bloques de 6 series"
+      if (!g) {
+        for (const pm of ptext.matchAll(/\(([^()]*\n[^()]*)\)/g)) {
+          if (pm[1].split('\n').map(rowLine).filter(Boolean).length) {
+            const bm = ptext.match(/(\d+)(?:\s*-\s*(\d+))?\s*(?:bloques?|veces)\b/i);
+            g = Object.assign([pm[0], pm[1], bm ? bm[1] : '1', bm ? bm[2] : undefined], { index: pm.index });
+            break;
+          }
+        }
+      }
       if (g) {
         const inner = g[1] != null ? g[1] : g[6];
         const rows = inner.split('\n').map(rowLine).filter(Boolean);
         if (rows.length) {
           const n = +(g[2] || g[4]), mx = +(g[3] || g[5] || n);
           const rest = ptext.slice(0, g.index) + ' ' + ptext.slice(g.index + g[0].length);
-          curRows = { type: 'rows', grouped: true, title: 'Series', rows, sets: n, setsMax: mx, rests: restList(rest), text: clean(ptext) };
+          const ORD = { primer: 0, primero: 0, segundo: 1, tercer: 2, tercero: 2, cuarto: 3, ultimo: mx - 1, 'último': mx - 1 };
+          const blockNotes = [];
+          for (const bn of ptext.matchAll(/\b(primer|primero|segundo|tercer|tercero|cuarto|[uú]ltimo)\s+bloque\s+(con\s+[a-záéíóúñ ]+?|sin\s+[a-záéíóúñ ]+?)\s*(?=[).,;\n]|$)/gi)) blockNotes[ORD[bn[1].toLowerCase()]] = bn[2].trim();
+          curRows = { type: 'rows', grouped: true, title: 'Series', rows, sets: n, setsMax: mx, rests: restList(rest), blockNotes, text: clean(ptext) };
           raw.push(curRows); curRows = null; return;
         }
       }
@@ -320,17 +399,40 @@
         if (mul && /cada/i.test(nl)) globalMul = mul;
         if (sr) globalSetRest = fmtRest(sr);
         if ((mul && /cada/i.test(nl)) || sr) { note.push(line); return; }
+        // variantes según la prueba: "800 metros - 2 x 500 recu 1'30" …"
+        const ev = nl.match(/^[\s\-•*_]*(\d{3,5})\s*(?:m|metros)\s*[-:]\s*(.+)$/i);
+        if (ev && findTokens(ev[2]).length) { flushNote(); curRows = null; sec.events.push({ ev: ev[1], text: ev[2] }); return; }
+        // tareas: rodaje, trote, enfriamiento… ("obligatorio" = importante)
+        const task = nl.match(/\b(rodaje(?:\s+de\s+soltura|\s+suave)?|trote(?:\s+suave)?|carrera continua|enfriamiento|vuelta a la calma|estiramientos)\b/i);
+        if (task && !rowLine(nl)) {
+          flushNote(); curRows = null;
+          const dur = nl.match(/(\d+)\s*(?:'|min)/);
+          raw.push({ type: 'task', title: cap(task[1]) + (dur ? ' · ' + dur[1] + ' min' : ''), important: /obligatori|imprescindible|important/i.test(nl), optional: /si (puedes|da tiempo|pod[eé]is)|opcional/i.test(nl), text: line });
+          return;
+        }
+        // nota sobre una distancia: "Todas las series de 90 metros … in and outs"
+        const rn = nl.match(/series de (\d{2,4})\s*(?:m|metros)\b.*?\b(in and outs?|in & outs?|progresiv\w*|lanzad\w*|de parado)/i);
+        if (rn) sec.repNotes[rn[1]] = /in/i.test(rn[2]) ? 'in & out' : rn[2].toLowerCase();
         const row = rowLine(nl);
         if (row) {
           flushNote();
-          if (!curRows) { curRows = { type: 'rows', grouped: false, title: 'Series', rows: [], rests: [], text: '' }; raw.push(curRows); }
-          curRows.rows.push(row);
-          curRows.text += (curRows.text ? '\n' : '') + clean(line);
+          const om = nl.match(/^\s*#OPT(\d)/); if (om) row.opt = +om[1];
+          addRow(row, line);
           return;
         }
-        if (/^[\s*_\-]*(recu|descanso)/i.test(nl) && !findTokens(nl).length) {
-          if (curRows && !curRows.rests.length) { curRows.rests = restList(nl); curRows.text += '\n' + clean(line); return; }
+        const restOnly = (/^[\s*_\-]*(recu|descanso)/i.test(nl) || /^\s*\d+(?:\s*-\s*\d+)?\s*['"]?\s*(?:min\w*\s*)?(?:de\s*)?(?:recu|descanso)/i.test(nl)) && !findTokens(nl).length;
+        const tgt = curRows || lastRows;
+        if (restOnly && tgt && !tgt.grouped) {
+          curRows = tgt;
+          const gs = curRows.groups, last = gs[gs.length - 1];
+          const lst = /^\s*\d/.test(nl) ? [fmtRest(nl.match(/^\s*(\d+(?:\s*-\s*\d+)?\s*['"]?)/)[1])] : restList(nl);
+          if (last && /entre\s+(ellas|series|cada\s+una|cada\s+serie)/i.test(nl)) { last.rests = lst; last.open = false; }
+          else if (last && last.open && lst.length >= 2) { last.rests = lst; last.open = false; }
+          else if (last && last.open) { last.after = lst[0]; last.open = false; }
+          else if (!curRows.rests.length) curRows.rests = lst;
+          curRows.text += '\n' + clean(line); return;
         }
+        if (!curRows && /recu\w*\s*\d/i.test(nl) && !findTokens(nl).length) pendingRest = restList(nl);
         const toks = findTokens(nl);
         if (toks.length && VERB.test(nl)) {
           flushNote(); curRows = null;
@@ -347,7 +449,8 @@
     // 3) construir bloques
     let prev = null;
     sec.parts = raw.map(p => {
-      if (p.type === 'rows') return { title: p.title, text: p.text, grouped: p.grouped, blocks: rowsBlocks(p) };
+      if (p.type === 'rows') return { title: p.title, text: p.text, grouped: p.grouped, opts: p.grouped ? null : p.groups.map(g => g.rows[0].opt || null), blocks: rowsBlocks(p) };
+      if (p.type === 'task') return { title: p.title, text: clean(p.text), task: true, important: p.important, blocks: [{ optional: false, restAfter: '', reps: [{ dist: null, label: p.title, unit: 'task', rest: '', value: '', status: 'pending', optional: p.optional && !p.important }] }] };
       const pp = parsePart(p.text, prev);
       const isDin = /^(din|bloque|parte)/i.test(p.title);
       if (!pp.explicitSets && globalMul && isDin) { pp.sets = globalMul.n; pp.setsMax = globalMul.max; }
@@ -359,6 +462,14 @@
     // varias partes "Series" seguidas sin agrupar -> numerarlas
     const ser = sec.parts.filter(p => p.title === 'Series');
     if (ser.length > 1) ser.forEach((p, k) => { p.title = 'Series ' + (k + 1); });
+    // notas por distancia ("90 · in & out")
+    sec.parts.forEach(pt => pt.blocks.forEach(b => b.reps.forEach(x => { if (!x.note && x.dist && sec.repNotes[x.dist]) x.note = sec.repNotes[x.dist]; })));
+    // opciones numeradas 1️⃣ 2️⃣ …: cada fila es una opción
+    sec.lineOptions = null;
+    sec.parts.forEach(pt => { if (pt.opts && pt.opts.filter(Boolean).length >= 2) sec.lineOptions = pt; });
+    // variantes por prueba (400 / 800 / 1500)
+    if (sec.events.length >= 2) sec.eventParts = sec.events.map(e => { const pp = parsePart(e.text, null); return { ev: e.ev, part: { title: 'Series · ' + e.ev + ' m', text: clean(e.text), blocks: buildBlocks(pp, null) } }; });
+    else if (sec.events.length === 1) { const pp = parsePart(sec.events[0].text, null); sec.parts.unshift({ title: 'Series', text: clean(sec.events[0].text), blocks: buildBlocks(pp, null) }); }
     const fulltext = lines.join(' ');
     sec.optionsMode = sec.parts.filter(p => p.grouped).length >= 2 && /tipos|posibles|opci[oó]n|a elegir|elegid|elige/i.test(fulltext);
     return sec;
@@ -406,6 +517,13 @@
     // "4 tipos de series posibles" -> cada tipo es una opción
     const out = [];
     secs.forEach(sec => {
+      const base = sec.title === 'Entrenamiento' ? '' : sec.title + ' · ';
+      if (sec.eventParts) { sec.eventParts.forEach(e => out.push(Object.assign({}, sec, { title: base + e.ev + ' m', parts: [e.part].concat(sec.parts) }))); return; }
+      if (sec.lineOptions) {
+        const lo = sec.lineOptions, others = sec.parts.filter(p => p !== lo);
+        lo.blocks.forEach((b, k) => out.push(Object.assign({}, sec, { title: base + 'Opción ' + (lo.opts[k] || k + 1), parts: [Object.assign({}, lo, { title: 'Series', opts: null, blocks: [Object.assign({}, b, { restAfter: '' })] })].concat(others) })));
+        return;
+      }
       if (!sec.optionsMode) { out.push(sec); return; }
       const groups = sec.parts.filter(p => p.grouped), rest = sec.parts.filter(p => !p.grouped);
       groups.forEach((g, k) => out.push(Object.assign({}, sec, { title: (sec.title === 'Entrenamiento' ? '' : sec.title + ' · ') + 'Opción ' + (k + 1), parts: [Object.assign({}, g, { title: 'Series' })].concat(rest) })));

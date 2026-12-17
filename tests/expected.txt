@@ -1,0 +1,341 @@
+
+######## gym-01-aplicado-s1.txt (GYM)
+título: Gym aplicado 1 primera semana: Refuerzo de isquios abductores y gemelos con gomas | % 70 | esquema [[8,6],[8,6],[8,6]]
+  FUERZA Arrancada | ref Clean and jerk | %    
+  FUERZA Coso 1 pierna | ref Coso | %    
+  FUERZA Peso muerto | ref Peso muerto | %    
+  APLICADO 1 Braceo con pesas pequeñas
+       1.1 2x20 s | Braceo sentado activo con pesas de 1-2kg en cada m
+       1.2 2x20 s | Braceo en posición de caballero con pesas de 1-2kg
+  APLICADO 2 Abdominales oblicuos
+       2.3 2x16 | Abdominales oblicuos de rodillas con pesa de 5-10 
+       2.4 2x10 | Abdominales oblicuos de rodillas pesa lateral
+  APLICADO 3 Lanzamiento de balón medicinal
+       3.6 2x5 | Lanzamiento de balón medicinal oblicuo de lado lan
+       3.7 2x5 | Lanzamiento de balón medicinal oblicuo alto en dia
+  APLICADO 4 Sentadilla búlgara básica en cajón
+       4.1 2x6+6 | Sentadilla búlgara básica en cajón
+       4.2 2x6+6 | Sentadilla búlgara básica en cajón
+  APLICADO 5 Rebotes pliométricos
+       5.1 2x20 | Rebotes plio pies juntos en el sitio con barra o m
+       5.2 2x20 | Rebotes plio alternando pie izquierdo y pie derech
+  APLICADO 6 Salto a cajón desde el suelo
+       6.5 2x10 | Salto a cajón desde 2 pies al cajón y bajo rápido 
+       6.6 2x10 | Salto a cajón desde 2 pies al cajón con un pie sin
+  FINAL: Luego haces arrastres si te da tiempo o haces ya directamente el jueves cuerda.
+  FINAL: Arrastres serían:
+  FINAL: 3 x 3 x 30. Todas de peso óptimo (recuerda que debes perder con y sin arrastre e
+  FINAL: 1er bloque de 3 series - Buscando impulsiones hacia delante desde el principio
+  FINAL: 2do bloque de 3 series - De parado
+  FINAL: 3er bloque de 3 series - de lanzado 2-3 pasos
+  nota: Ejercicios a realizar en la sesión. 3 x (8+6) al 70% del RM . Un poco más activo
+
+######## gym-02-gym2.txt (GYM)
+título: GYM 2 | % 75 | esquema [[12],[10],[8]]
+  FUERZA Cargada | ref Cargada | %    
+  FUERZA Sentadilla 90 | ref Sentadilla 90 | %    
+  FUERZA Hip | ref Hip thrust | %    
+  FUERZA Press banca | ref Press banca | %    
+  FUERZA Gemelos barra | ref Gemelos barra | %    
+  FUERZA Jalón | ref Jalón | %    
+  FUERZA Remo sentado | ref Remo sentado | %    
+  FINAL: Fuera hay arrastres. 3 x (3x 30) metros con carga progresiva (por ejemplo 7,5k -
+  FINAL: La idea es ir buscando una carga que permita buena técnica y rapidez sin que pes
+  FINAL: Cerramos gym de ciclo y la semana que viene retest
+
+######## gym-03-aplicado-s3.txt (GYM)
+título: Gym aplicado 1 tercera semana: Refuerzo de isquios abductores y gemelos con gomas | % 75 | esquema [[12],[10],[8]]
+  FUERZA Clean and jerk | ref Clean and jerk | %    
+  FUERZA Coso | ref Coso | %    
+  FUERZA Peso muerto | ref Peso muerto | %    
+  APLICADO 1 Subida a cajón alternando piernas
+       1.4 2x10 | Subida a cajón + extensión de cadera + bajada acti
+       1.5 2x10 | Subida a cajón tándem + bajada activa plio con la 
+  APLICADO 4 Plio
+       4.5 2x20 | Tijeras simples plio
+       4.6 2x20 | Tijeras dobles plio
+  APLICADO 5 Cambio tándem alternando piernas
+       5.3 2x10 | Cambio tándem doble de batida
+       5.4 2x10 | Cambio tándem simple de batida lateral manteniendo
+  nota: Ejercicios a realizar en la sesión. 12-10-8 al 75% del RM . Un poco más activo e
+
+######## gym-04-circuito-transiciones.txt (GYM)
+título: Gym · 3×8 | % null | esquema [[8],[8],[8]]
+  FUERZA Cargada split | ref Cargada | % 60   | T: 10 Posición de caballero activa desde…
+  FUERZA Sentadilla 1 pierna | ref Sentadilla 90 | % 30-35   | T: 10 Saltos verticales desde sentado en banco…
+  FUERZA Rompepalés | ref null | %   fijo 20 | T: 10 Cambios tándem doble + continuación con…
+  FUERZA Hip unipodal | ref Hip thrust | % 30-35 1" iso  | T: 10 Impulsiones horizontales de lanzado 2-3…
+  FUERZA Gemelos barra | ref Gemelos barra | % 60 1" iso  | T: 10 Rebotes pliometricos con barra o pesas
+  nota: Todos los movimientos más activos, preparados como listos va internos.
+
+######## gym-05-aplicado-descarga.txt (GYM)
+título: Gym aplicado 1 semana descarga: Refuerzo de isquios abductores y gemelos con gomas | % 85 | esquema [[6],[5],[4]]
+  FUERZA Arrancada | ref Clean and jerk | %    
+  FUERZA Coso 1 pierna | ref Coso | %    
+  FUERZA Peso muerto | ref Peso muerto | %    
+  APLICADO 1 Braceo con pesas pequeñas
+       1.2 2x20 s | Braceo en posición de caballero con pesas de 1-2kg
+       1.3 2x20 s | Braceo de pie adelantado activo con pesas de 1-2kg
+  APLICADO 2 Abdominales oblicuos
+       2.4 2x16 | Abdominales oblicuos de rodillas pesa lateral
+       2.5 2x10 | Mismo ejercicio que arriba sólo que desde posición
+  APLICADO 3 Lanzamiento de balón medicinal
+       3.6 2x5 | Lanzamiento de balón medicinal oblicuo de lado lan
+       3.7 2x5 | Lanzamiento de balón medicinal oblicuo alto en dia
+  APLICADO 4 Sentadilla búlgara básica en cajón
+       4.2 2x6+6 | Sentadilla búlgara básica en cajón
+       4.3 2x6+6 | Sentadilla búlgara básica en cajón con pliométrico
+  APLICADO 5 Rebotes pliométricos
+       5.3 2x20 | Rebotes plio pies juntos en el sitio con barra o m
+       5.4 2x20 | Rebotes plio alternando pie izquierdo y pie derech
+  APLICADO 6 Salto a cajón desde el suelo
+       6.5 2x10 | Salto a cajón desde 2 pies al cajón y bajo rápido 
+       6.6 2x10 | Salto a cajón desde 2 pies al cajón con un pie sin
+  FINAL: Salidas de tacos o salidas a ritmo de competición fuera.
+  nota: Ejercicios a realizar en la sesión. 6+5+4 al 85% del RM si todo bien. Un poco má
+
+######## gym-06-aplicado2-descarga-s3.txt (GYM)
+título: Gym aplicado descarga tercera semana: Refuerzo de glúteo medio cuádriceps y tibiales previo. Hoy hacemos el del viernes ya que nos facilita mucho el trabajo de cara a la competición del domingo. Hoy habrá opción de ir a gym por la mañana, y durante toda la tarde. Si alguien no ha podido entrenar tanto y tiene sesiones que recuperar puede hacer el gym como segundo entrenamiento y las series previamente | % 80-85 | esquema [[6],[5],[4]]
+  FUERZA Cargada split | ref Cargada | %    
+  FUERZA Sentadilla completa | ref Sentadilla 90 | % 35-40   
+  FUERZA Gemelos 1 pie | ref Gemelos barra | %    
+  FUERZA Press banca abierto | ref Press banca | %    
+  FUERZA Hip unipodal | ref Hip thrust | % 35-40   
+  APLICADO  Refuerzos aductores y glúteo medio
+        2x8+8 | Aductores
+        2x8+8 | Glúteo medio
+  FINAL: Fuera tenemos progresivos, clavos y paracas:
+  FINAL: Medio fondo y fondo - 3 x 150, soltamos paracas a falta de 50 metros y hay que c
+  FINAL: Velocidad larga - 3 x 120, igual, soltamos en el 50
+  FINAL: Lanzador@s-saltador@s - 3 x 100 soltamos en el 50
+  nota: Ejercicios a realizar en la sesión. 6+5+4 al 80-85% del RM . Cada serie con más 
+
+######## gym-07-aplicado2-s2.txt (GYM)
+título: Gym aplicado 2 segunda semana: Refuerzo de glúteo medio cuádriceps y tibiales | % 75 | esquema [[8,6],[8,6],[8,6]]
+  FUERZA Cargada split | ref Cargada | %    
+  FUERZA Sentadilla completa | ref Sentadilla 90 | % 25-30   
+  FUERZA Gemelos 1 pie | ref Gemelos barra | %    
+  FUERZA Press banca abierto | ref Press banca | %    
+  FUERZA Hip unipodal | ref Hip thrust | % 30-35   
+  APLICADO  Refuerzos aductores y glúteo medio
+        2x8+8 | Aductores
+        2x8+8 | Glúteo medio
+  FINAL: Fuera tenemos 3 x 150 o 120 tipo modulaciones.
+  nota: Ejercicios a realizar en la sesión. 3 x (8+6) al 75% del RM . Un poco más activo
+
+######## run-01-mf-velocidad.txt (CARRERA)
+== Parte común
+   nota: Movilidad técnica. Luego hacer estas dos no necesariamente en este ord
+   nota: Multisaltos a foso (medir si se puede para tener referencias)
+6-4-2
+   nota: Multilanzamientos. 5 adelante 5 atrás, 5 oblicuo derecho y 5 oblicuo i
+== VELOCIDAD-VALLAS
+   nota: Se hacen en total 2-3 veces cada dinámica. Recu de 3-4 entre cada bloq
+   nota: Clavos si todo bien.
+  -- Dinámica 1
+     B1: 30 [andando] , 40 [andando] , 30 [2'] , 70  ||3'-4'
+     B2: 30 [andando] , 40 [andando] , 30 [2'] , 70  ||3'-4'
+     B3(opc): 30 [andando] , 40 [andando] , 30 [2'] , 70
+  -- Dinámica 2
+     B1: 30 [andando] , 30 [andando] , 50 [2'] , 80  ||3'-4'
+     B2: 30 [andando] , 30 [andando] , 50 [2'] , 80  ||3'-4'
+     B3(opc): 30 [andando] , 30 [andando] , 50 [2'] , 80
+  -- Extra · tacos
+     B1: 50 [4'-5'] , 50 [4'-5'] , 50 [4'-5'] , 80
+== MEDIO FONDO-FONDO
+  -- Dinámica 1
+     B1: 300 [1'30"] , 300 [1'30"] , 300 [1'30"] , 300  ||4'-5'
+     B2: 300 [1'30"] , 300 [1'30"] , 300 [1'30"] , 300  ||4'-5'
+     B3: 300 [1'30"] , 300 [1'30"] , 300 [1'30"] , 300
+  -- Dinámica 2
+     B1: 900 [4'-5'] , 900 [4'-5'] , 900?
+
+######## run-02-vallas-4-tipos.txt (CARRERA)
+== Opción 1
+   nota: Técnica de vallas y 4 tipos de series posibles:
+   nota: Todas las series de 90 metros no son a tope, sino que son in and outs 
+   nota: Hay que darle intensidad a las series, y mejorar tiempos con clavos.
+   nota: Metele por arriba Dani (250 mínimo si puedes 300)
+  -- Series
+     B1: 300 [3'] , 90«in & out» [4'] , 250 [5'] , 250 [3'] , 90«in & out» [4'] , 220  ||5'
+     B2: 300 [3'] , 90«in & out» [4'] , 250 [5'] , 250 [3'] , 90«in & out» [4'] , 220
+== Opción 2
+   nota: Técnica de vallas y 4 tipos de series posibles:
+   nota: Todas las series de 90 metros no son a tope, sino que son in and outs 
+   nota: Hay que darle intensidad a las series, y mejorar tiempos con clavos.
+   nota: Metele por arriba Dani (250 mínimo si puedes 300)
+  -- Series
+     B1: 250 [3'] , 90«in & out» [4'] , 220 [5'] , 220 [3'] , 90«in & out» [4'] , 180  ||5'
+     B2: 250 [3'] , 90«in & out» [4'] , 220 [5'] , 220 [3'] , 90«in & out» [4'] , 180
+== Opción 3
+   nota: Técnica de vallas y 4 tipos de series posibles:
+   nota: Todas las series de 90 metros no son a tope, sino que son in and outs 
+   nota: Hay que darle intensidad a las series, y mejorar tiempos con clavos.
+   nota: Metele por arriba Dani (250 mínimo si puedes 300)
+  -- Series
+     B1: 180 [3'] , 90«in & out» [4'] , 150 [5'] , 150 [3'] , 90«in & out» [4'] , 120  ||5'
+     B2: 180 [3'] , 90«in & out» [4'] , 150 [5'] , 150 [3'] , 90«in & out» [4'] , 120
+== Opción 4
+   nota: Técnica de vallas y 4 tipos de series posibles:
+   nota: Todas las series de 90 metros no son a tope, sino que son in and outs 
+   nota: Hay que darle intensidad a las series, y mejorar tiempos con clavos.
+   nota: Metele por arriba Dani (250 mínimo si puedes 300)
+  -- Series
+     B1: 150 [3'] , 90«in & out» [4'] , 120 [5'] , 120 [3'] , 90«in & out» [4'] , 100  ||5'
+     B2: 150 [3'] , 90«in & out» [4'] , 120 [5'] , 120 [3'] , 90«in & out» [4'] , 100
+
+######## run-03-cortas-largas.txt (CARRERA)
+== Parte común
+   nota: ENTRENAMIENTO DE SERIES CORTAS Y LARGAS DEL JUEVES (Descarga)
+
+Calenta
+== Series de velocidad
+   nota: De parado estas series. Con clavos si todo bien. Saliendo a dos apoyos
+  -- Series
+     B1: 80 [5'] , 60 [6'] , 50  ||7'
+     B2: 80 [5'] , 60 [6'] , 50
+  -- Final
+     B1: 50 [6'] , 50
+== Series de medio fondo/fondo
+  -- Series
+     B1: 500 [4'] , 300 [5'] , 100  ||8'
+     B2: 300 [4'] , 200 [5'] , 100
+  -- Final (si todo bien)
+     B1: 200? [6'-8'] , 200?
+
+######## run-04-cuestas.txt (CARRERA)
+== Cuestas  [variantes: Lanzador@s, Fonder@s]
+   nota: Entrenamiento de cuestas para cuando no haya pista. (Todas las discipl
+   nota: No interesa tanto que vayáis a tope en las cuestas abajo sino más bien
+   nota: - Lanzador@s sustituyen el 80 por 50 metros y el 50 por 30 metros con 
+   nota: - Fonder@s sustituyen el 80 por 100 y el 50 por 80 con la misma dinámi
+  -- Series
+     B1: 50 ↑ , 50 ↑ , 50 ↓
+     B2: 80 ↑ , 80 ↑ , 80 ↓
+     B3: 50 ↑ , 50 ↓
+     B4: 80 ↑ , 80 ↓
+     B5: 50 ↓
+     B6: 80 ↓
+
+######## run-05-series-medias-s1.txt (CARRERA)
+== Parte común
+   nota: Series medias semana 1 carga:
+== Fondo
+  -- Series
+     B1: 150 [1'] , 50«lanzado en sentido contrario» [3'] , 300 [5'] , 150 [1'] , 50«lanzado igual» [3'] , 250  ||5'
+     B2 {con clavos}: 150 [1'] , 50«lanzado en sentido contrario» [3'] , 300 [5'] , 150 [1'] , 50«lanzado igual» [3'] , 250
+== Medio fondo
+  -- Series
+     B1: 150 [1'] , 50«lanzado en sentido contrario» [3'] , 250 [5'] , 150 [1'] , 50«lanzado igual» [3'] , 220  ||5'
+     B2 {con clavos}: 150 [1'] , 50«lanzado en sentido contrario» [3'] , 250 [5'] , 150 [1'] , 50«lanzado igual» [3'] , 220
+== Velocidad larga
+  -- Series
+     B1: 120 [1'] , 50«lanzado en sentido contrario» [3'] , 180 [5'] , 120 [1'] , 50«lanzado igual» [3'] , 150  ||5'
+     B2 {con clavos}: 120 [1'] , 50«lanzado en sentido contrario» [3'] , 180 [5'] , 120 [1'] , 50«lanzado igual» [3'] , 150
+== Velocidad corta
+  -- Series
+     B1: 100 [1'] , 50«lanzado en sentido contrario» [3'] , 150 [5'] , 100 [1'] , 50«lanzado igual» [3'] , 120  ||5'
+     B2 {con clavos}: 100 [1'] , 50«lanzado en sentido contrario» [3'] , 150 [5'] , 100 [1'] , 50«lanzado igual» [3'] , 120
+== Saltos/lanzamientos
+  -- Series
+     B1: 80 [1'] , 50«lanzado en sentido contrario» [3'] , 120 [5'] , 80 [1'] , 50«lanzado igual» [3'] , 100  ||5'
+     B2 {con clavos}: 80 [1'] , 50«lanzado en sentido contrario» [3'] , 120 [5'] , 80 [1'] , 50«lanzado igual» [3'] , 100
+
+######## run-06-series2-descarga.txt (CARRERA)
+== Parte común
+   nota: ENTRENAMIENTO SERIES 2 SEMANA DE DESCARGA.
+
+Movilidad y técnica. Luego
+   nota: Multisaltos a foso (medir si se puede para tener referencias y con cla
+   nota: Multilanzamientos. 3 adelante 3 atrás, 3 oblicuo derecho y 3 oblicuo i
+== VELOCIDAD-VALLAS-CONCURSOS
+   nota: Una sola dinámica: tacos y clavos si posible. A tope, recus 3' mínimo.
+   nota: Gente de 200 y 400 que trabajen por abajo hacen los 80 de curva con ta
+  -- Series
+     B1: 30«de parado» [3'] , 40«de parado» [3'] , 30«de parado»  ||4'-5'
+     B2: 50«de lanzado» [4'] , 40«de lanzado» [4'] , 50«de lanzado»
+     B3: 80 [6'] , 80 [6'] , 80?
+== MEDIO FONDO-FONDO · 400 m
+   nota: Solo una dinámica también por aquí que va a depender de los metros de 
+   nota: Van a ser
+  -- Series · 400 m
+     B1: 300 [1'30"] , 300 [12'-15'] , 200 [1'] , 200
+  -- Rodaje de soltura [TAREA OBLIGATORIA]
+== MEDIO FONDO-FONDO · 800 m
+   nota: Solo una dinámica también por aquí que va a depender de los metros de 
+   nota: Van a ser
+  -- Series · 800 m
+     B1: 500 [1'30"] , 500 [12'-15'] , 500 [1'] , 300
+  -- Rodaje de soltura [TAREA OBLIGATORIA]
+== MEDIO FONDO-FONDO · 1500 m
+   nota: Solo una dinámica también por aquí que va a depender de los metros de 
+   nota: Van a ser
+  -- Series · 1500 m
+     B1: 500 [1'30"] , 500 [1'30"] , 500 [12'-15'] , 500 [1'] , 500
+  -- Rodaje de soltura [TAREA OBLIGATORIA]
+
+######## run-07-medias-s3-4-tipos.txt (CARRERA)
+== Opción 1
+   nota: Series medias semana 3 descarga: Son pocas series pero es un entrenami
+   nota: Técnica de vallas y 4 tipos de series posibles: Todo con clavos si ten
+   nota: 🚨Todas las series de 90 metros no son a tope, sino que son in and out
+  -- Series
+     B1: 300 [8'-10'] , 90«in & out» [6'-8'] , 250 [10'-12'] , 90«in & out» [6'-8'] , 220
+== Opción 2
+   nota: Series medias semana 3 descarga: Son pocas series pero es un entrenami
+   nota: Técnica de vallas y 4 tipos de series posibles: Todo con clavos si ten
+   nota: 🚨Todas las series de 90 metros no son a tope, sino que son in and out
+  -- Series
+     B1: 250 [8'-10'] , 90«in & out» [6'-8'] , 220 [10'-12'] , 90«in & out» [6'-8'] , 180
+== Opción 3
+   nota: Series medias semana 3 descarga: Son pocas series pero es un entrenami
+   nota: Técnica de vallas y 4 tipos de series posibles: Todo con clavos si ten
+   nota: 🚨Todas las series de 90 metros no son a tope, sino que son in and out
+  -- Series
+     B1: 220 [8'-10'] , 90«in & out» [6'-8'] , 180 [10'-12'] , 90«in & out» [6'-8'] , 150
+== Opción 4
+   nota: Series medias semana 3 descarga: Son pocas series pero es un entrenami
+   nota: Técnica de vallas y 4 tipos de series posibles: Todo con clavos si ten
+   nota: 🚨Todas las series de 90 metros no son a tope, sino que son in and out
+  -- Series
+     B1: 180 [8'-10'] , 90«in & out» [6'-8'] , 150 [10'-12'] , 90«in & out» [6'-8'] , 120
+
+######## run-08-fondo-vl-vc.txt (CARRERA)
+== Fondo
+  -- Series
+     B1: 350 [8'] , 180«de parado» [12'-15'] , 350«intentad misma marca que la primera» [10'] , 120«caña parado» [8'] , 120«si todo bien lanzado»?
+== Velocidad larga - medio fondo
+  -- Series
+     B1: 280 [8'] , 180«de parado» [12'-15'] , 280«intentad misma marca que la primera» [10'] , 120«caña parado» [8'] , 120«si todo bien lanzado»?
+== Velocidad corta - saltos - lanzamientos
+  -- Series
+     B1: 220 [8'] , 150«de parado» [12'-15'] , 220«intentad misma marca que la primera» [10'] , 120«caña parado» [8'] , 120«si todo bien lanzado»?
+
+######## run-09-series2-s2-carga.txt (CARRERA)
+== Parte común
+   nota: ENTRENAMIENTO SERIES 2 SEGUNDA SEMANA DE CARGA.
+
+Movilidad y técnica. 
+   nota: Multisaltos a foso (medir si se puede para tener referencias)
+6-4-2
+   nota: Multilanzamientos. 5 adelante 5 atrás, 5 oblicuo derecho y 5 oblicuo i
+== VELOCIDAD-VALLAS
+   nota: Se hacen en total 2-3 veces cada dinámica. Recu de 3-4 entre cada bloq
+   nota: Clavos si todo bien.
+  -- Dinámica 1
+     B1: 30 [andando] , 40 [andando] , 30 [2'] , 70  ||3'-4'
+     B2: 30 [andando] , 40 [andando] , 30 [2'] , 70  ||3'-4'
+     B3(opc): 30 [andando] , 40 [andando] , 30 [2'] , 70
+  -- Dinámica 2
+     B1: 50 [andando] , 40 [andando] , 50 [2'] , 80  ||3'-4'
+     B2: 50 [andando] , 40 [andando] , 50 [2'] , 80  ||3'-4'
+     B3(opc): 50 [andando] , 40 [andando] , 50 [2'] , 80
+  -- Extra · tacos
+     B1: 50 [4'-5'] , 50 [4'-5'] , 80 , 80
+== MEDIO FONDO-FONDO
+  -- Dinámica 1
+     B1: 400 [1'30"] , 400 [1'30"] , 400 [1'30"] , 400  ||4'-5'
+     B2: 400 [1'30"] , 400 [1'30"] , 400 [1'30"] , 400  ||4'-5'
+     B3: 400 [1'30"] , 400 [1'30"] , 400 [1'30"] , 400
+  -- Dinámica 2
+     B1: 1000 [4'-5'] , 1000 [4'-5'] , 1000?

@@ -1,7 +1,7 @@
 /* Entrenos — app de registro de entrenamientos (PWA, datos en el propio móvil) */
 (function () {
   'use strict';
-  const VERSION = '18';
+  const VERSION = '19';
   const LS_W = 'entrenos.workouts.v1', LS_D = 'entrenos.draft.v1', LS_RM = 'entrenos.rms.v1', LS_SET = 'entrenos.settings.v1', LS_CALC = 'entrenos.calc.v1';
   const SEED_EX = ['Clean and jerk', 'Arrancada', 'Cargada', 'Coso', 'Peso muerto', 'Sentadilla 90', 'Hip thrust', 'Press banca', 'Gemelos barra', 'Jalón', 'Remo sentado'];
   const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -211,13 +211,15 @@
         h += `<label class="check"><input type="checkbox" id="inclCommon" ${draft.includeCommon ? 'checked' : ''}>
           <span><b>Incluir parte común</b><br><span class="small muted">${esc(p.common.parts.map(x => x.title).concat(p.common.notes.map(n => n.split(/[.(]/)[0])).slice(0, 4).join(' · '))}</span></span></label>`;
       }
-      p.sections.forEach((s, i) => {
+      const mine = settings.lastGroup || '';
+      const order = p.sections.map((s, i) => i).sort((a, b) => (nk(shortTitle(p.sections[b].title)) === mine) - (nk(shortTitle(p.sections[a].title)) === mine));
+      order.forEach(i => { const s = p.sections[i];
         const nReps = s.parts.reduce((a, x) => a + x.blocks.reduce((b, bl) => b + bl.reps.filter(r => !r.optional && !bl.optional).length, 0), 0);
         const desc = s.parts.map(x => x.title + (x.blocks.length ? ': ' + summarizeStructure(x) : '')).join(' · ');
         const opts = [{ v: '', name: s.variants && s.variants.length ? 'General' : '' }].concat((s.variants || []).map((vv, k) => ({ v: k, name: vv.name, map: vv.map })));
         opts.forEach(o => {
           const sub = o.map ? 'Cambia ' + Object.keys(o.map).map(k => k + '→' + o.map[k]).join(', ') : desc;
-          h += `<button class="opt" data-act="choose" data-i="${i}" data-v="${o.v}"><b>${esc(shortTitle(s.title))}${o.name ? ' · ' + esc(o.name) : ''}</b><span class="small muted">${esc(sub || 'Sin series detectadas — podrás añadirlas a mano')}</span><br><span class="pill" style="margin-top:8px">${nReps} series</span></button>`;
+          h += `<button class="opt" data-act="choose" data-i="${i}" data-v="${o.v}"><b>${esc(shortTitle(s.title))}${o.name ? ' · ' + esc(o.name) : ''}${mine && nk(shortTitle(s.title)) === mine ? ' <span class="pill acc">tu grupo</span>' : ''}</b><span class="small muted">${esc(sub || 'Sin series detectadas — podrás añadirlas a mano')}</span><br><span class="pill" style="margin-top:8px">${nReps} series</span></button>`;
         });
       });
       $app.innerHTML = h + '<button class="addrep" data-act="as-gym">¿Es de gimnasio? → tratarlo como gimnasio</button>';
@@ -243,13 +245,17 @@
   }
 
   function repRow(r, p, b, i) {
-    const cls = ['rep', S.pop === `${p}-${b}-${r}` ? 'pop' : '', r.status === 'locked' ? 'locked' : '', r.status === 'skipped' ? 'skipped' : '', r.optional ? 'opt-rep' : ''].join(' ');
+    if (r.unit === 'task') {
+      const done = r.status === 'locked';
+      return `<button class="grow-row cl ${done ? 'done' : ''} ${S.pop === `${p}-${b}-${i}` ? 'pop' : ''}" data-act="task" data-p="${p}" data-b="${b}" data-r="${i}"><span class="gchk">${done ? ic('check') : ''}</span><span class="greps" style="font-size:16px;font-weight:650">${esc(r.label)}</span></button>`;
+    }
+    const cls = ['rep', S.pop === `${p}-${b}-${i}` ? 'pop' : '', r.status === 'locked' ? 'locked' : '', r.status === 'skipped' ? 'skipped' : '', r.optional ? 'opt-rep' : ''].join(' ');
     const dis = r.status !== 'pending' && !S.edit ? 'disabled' : '';
     const unitLab = r.unit === 'm' ? 'metros' : (r.dist ? 'm' : '');
-    const ph = r.status === 'skipped' ? (r.value ? 'Incompleta' : 'No hecha') : (r.unit === 'm' ? 'distancia (m)' : (r.dist >= 400 ? 'tiempo · ej 1,25' : r.dist <= 150 ? 'tiempo · ej 6,85' : 'tiempo · ej 52,4'));
+    const ph = r.status === 'skipped' ? (r.value ? 'Incompleta' : 'No hecha') : (r.unit === 'm' ? 'distancia (m)' : 'ej ' + exampleTime(r.dist));
     const lab = S.edit
       ? `<button class="editlab" data-act="editdist" data-p="${p}" data-b="${b}" data-r="${i}">${esc(r.label)}<small style="display:block;font-size:10px;color:var(--acc);font-weight:700">cambiar</small></button>`
-      : `<div class="lab">${esc(r.dist ? r.dist : r.label.split(' ')[0])}<small>${esc(r.dist ? unitLab + ' ' + r.label.replace(/^[\d.,]+\s*/, '') : r.label.split(' ').slice(1).join(' '))}${r.optional ? ' · opc.' : ''}</small></div>`;
+      : `<div class="lab">${esc(r.dist ? r.dist : r.label.split(' ')[0])}<small>${esc(r.dist ? unitLab + ' ' + r.label.replace(/^[\d.,]+\s*/, '') : r.label.split(' ').slice(1).join(' '))}${r.optional ? ' · opc.' : ''}</small>${r.note ? `<em class="rnote" title="${esc(r.note)}">${esc(r.note)}</em>` : ''}</div>`;
     const btns = S.edit
       ? `<button class="ib del" data-act="delrep" data-p="${p}" data-b="${b}" data-r="${i}" aria-label="Borrar serie">${ICON.trash}</button>`
       : `<button class="ib lock" data-act="lock" data-p="${p}" data-b="${b}" data-r="${i}" aria-label="${r.status === 'locked' ? 'Desbloquear' : 'Bloquear'}">${r.status === 'locked' ? ICON.unlock : ICON.lock}</button>
@@ -258,6 +264,23 @@
     return `<div class="${cls}">${lab}${load}
       <input class="t" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" data-act="val" data-p="${p}" data-b="${b}" data-r="${i}" id="in-${p}-${b}-${i}" value="${esc(r.value)}" placeholder="${ph}" ${dis}>
       ${btns}</div><div class="${hintCls(r)}" id="pc-${p}-${b}-${i}">${esc(hint(r))}</div>`;
+  }
+  // Tiempo de ejemplo realista para cada distancia: tu media reciente si la hay, si no una referencia
+  const REF_T = [[30, 4.6], [40, 5.7], [50, 6.9], [60, 8], [70, 9.2], [80, 10.4], [90, 11.6], [100, 13], [120, 16], [150, 20.5], [180, 25], [200, 28], [220, 31.5], [250, 36], [280, 41], [300, 45], [350, 54], [400, 68], [500, 88], [600, 108], [800, 150], [900, 172], [1000, 192], [1200, 234], [1500, 300], [2000, 410], [3000, 630]];
+  function refTime(d) {
+    if (!d) return null; if (d <= REF_T[0][0]) return REF_T[0][1] * d / REF_T[0][0];
+    for (let k = 1; k < REF_T.length; k++) if (d <= REF_T[k][0]) { const [d0, t0] = REF_T[k - 1], [d1, t1] = REF_T[k]; return t0 + (t1 - t0) * (d - d0) / (d1 - d0); }
+    const [dl, tl] = REF_T[REF_T.length - 1]; return tl * Math.pow(d / dl, 1.06);
+  }
+  function lastAvg(d) {
+    const ws = workouts.slice().sort((a, b) => b.date.localeCompare(a.date));
+    for (const w of ws) { const v = doneReps(w).filter(x => x.dist === d && x.unit !== 'm').map(repSec).filter(Boolean); if (v.length) return v.reduce((a, b) => a + b, 0) / v.length; }
+    return null;
+  }
+  function exampleTime(d) {
+    const t = lastAvg(d) || refTime(d); if (!t) return '52,4';
+    if (t < 60) return (Math.round(t * 10) / 10).toFixed(1).replace('.', ',');
+    const m = Math.floor(t / 60), sec = Math.round(t - m * 60); return d >= 200 ? m + ',' + String(sec).padStart(2, '0') : fmtT(Math.round(t));
   }
   function hint(r) {
     if (!r.value) return '';
@@ -272,6 +295,7 @@
     let tot = 0, done = 0;
     (w.lifts || []).forEach(l => l.sets.forEach(x => { tot++; if (x.status !== 'pending') done++; }));
     (w.applied || []).forEach(g => g.variants.forEach(v => v.done.forEach(d => { tot++; if (d) done++; })));
+    (w.lifts || []).forEach(l => { if (l.trans) l.trans.done.forEach(d => { tot++; if (d) done++; }); });
     w.parts.forEach(p => p.blocks.forEach(b => b.reps.forEach(r => {
       if (!(b.optional || r.optional)) tot++;
       if (r.status !== 'pending' && !(b.optional || r.optional)) done++;
@@ -321,7 +345,7 @@
   function renderParts(w) {
     let h = '';
     w.parts.forEach((part, p) => {
-      h += `<div class="part">` + (S.edit ? `<input class="field" style="font-weight:700;color:var(--acc2);margin-bottom:6px" data-act="edittitle" data-p="${p}" value="${esc(part.title)}">` : `<h3>${esc(part.title)}${part.optional ? ' <span class="pill">opcional</span>' : ''}</h3>`) + (!S.edit && mainDist(part) ? `<button class="chip ${part.target ? 'on' : ''}" style="padding:5px 10px;font-size:12px;margin:2px 0 6px" data-act="ptarget" data-p="${p}">${ic('target')} ${part.target ? 'Objetivo: ' + esc(targetTxt(part)) : 'Poner ritmo objetivo'}</button>` : '');
+      h += `<div class="part">` + (S.edit ? `<input class="field" style="font-weight:700;color:var(--acc2);margin-bottom:6px" data-act="edittitle" data-p="${p}" value="${esc(part.title)}">` : `<h3>${esc(part.title)}${part.optional ? ' <span class="pill">opcional</span>' : ''}${part.important ? ' <span class="pill imp">obligatorio</span>' : ''}</h3>`) + (!S.edit && mainDist(part) ? `<button class="chip ${part.target ? 'on' : ''}" style="padding:5px 10px;font-size:12px;margin:2px 0 6px" data-act="ptarget" data-p="${p}">${ic('target')} ${part.target ? 'Objetivo: ' + esc(targetTxt(part)) : 'Poner ritmo objetivo'}</button>` : '');
       if (part.text) h += `<div class="parttxt clamp" data-act="expand">${esc(part.text)}</div>`;
       const multi = part.blocks.length > 1;
       part.blocks.forEach((bl, b) => {
@@ -421,10 +445,11 @@
         const vals = [];
         bl.reps.forEach(r => {
           let v, extra = '';
-          if (r.status === 'skipped') v = '<span style="color:var(--bad)">' + (r.value ? 'Incompleta (' + esc(r.value) + ')' : 'No hecha') + '</span>';
+          if (r.unit === 'task') v = r.status === 'locked' ? '<span style="color:var(--ok)">Hecho</span>' : '<span class="muted">No hecho</span>';
+          else if (r.status === 'skipped') v = '<span style="color:var(--bad)">' + (r.value ? 'Incompleta (' + esc(r.value) + ')' : 'No hecha') + '</span>';
           else if (r.unit === 'm') { const n = repNum(r); v = n != null ? n.toFixed(2) + ' m' : '—'; }
           else { const s = repSec(r); v = s != null ? '<b>' + fmtT(s) + '</b>' : '<span class="muted">sin dato</span>'; if (s != null) { vals.push(s); extra = paceStr(s, r.dist); } }
-          h += `<tr><td>${esc(r.label)}${r.load ? ' <span class="muted small">· ' + esc(r.load) + ' kg</span>' : ''}</td><td class="r">${v}</td><td class="r muted small">${extra}</td></tr>`;
+          h += `<tr><td>${esc(r.label)}${r.note ? ' <span class="muted small">· ' + esc(r.note) + '</span>' : ''}${r.load ? ' <span class="muted small">· ' + esc(r.load) + ' kg</span>' : ''}</td><td class="r">${v}</td><td class="r muted small">${extra}</td></tr>`;
         });
         if (vals.length > 1) { const avg = vals.reduce((a, c) => a + c, 0) / vals.length; h += `<tr><td class="muted small">media · mejor</td><td class="r small">${fmtT(avg)}</td><td class="r small" style="color:var(--ok)">${fmtT(Math.min(...vals))}</td></tr>`; }
         h += '</table>';
@@ -511,17 +536,25 @@
     if (t.every(x => x === t[0])) return sc.length + '×' + (sc[0].length > 1 ? '(' + t[0] + ')' : t[0]);
     return t.join('-');
   }
-  function liftTarget(w, l) {
-    const pct = l.pct != null && l.pct !== '' ? +l.pct : w.pct;
-    const e = rmFor(l.ref || l.name);
-    return e && e.rm && pct ? roundKg(e.rm * pct / 100) : null;
+  function liftPct(w, l) { const own = l.pct != null && l.pct !== ''; return own ? [+l.pct, l.pctMax ? +l.pctMax : +l.pct] : (w.pct ? [+w.pct, w.pctMax ? +w.pctMax : +w.pct] : null); }
+  function liftRange(w, l) {
+    if (l.fixed) return [num(l.fixed), num(l.fixed)];
+    const pr = liftPct(w, l), e = rmFor(l.ref || l.name);
+    return e && e.rm && pr ? [roundKg(e.rm * pr[0] / 100), roundKg(e.rm * pr[1] / 100)] : null;
   }
+  function liftTarget(w, l) {
+    if (l.fixed) return num(l.fixed);
+    const pr = liftPct(w, l), e = rmFor(l.ref || l.name);
+    return e && e.rm && pr ? roundKg(e.rm * (pr[0] + pr[1]) / 200) : null;
+  }
+  function pctTxt(pr) { return pr ? (pr[0] === pr[1] ? pr[0] : pr[0] + '-' + pr[1]) + '%' : '?%'; }
   function buildGymWorkout(g) {
     const scheme = g.scheme;
     const lifts = g.lifts.map(l => {
       ensureExercise(l.ref || l.name);
       return {
-        name: l.name, ref: l.ref, detail: l.detail, pct: null,
+        name: l.name, ref: l.ref, detail: l.detail, pct: l.pct || null, pctMax: l.pctMax || null, iso: l.iso || '', fixed: l.fixed || null, tol: l.tol || null,
+        trans: l.trans ? Object.assign({}, l.trans, { done: Array(scheme.length).fill(false) }) : null,
         sets: scheme.flatMap((tandas, si) => tandas.map((reps, ti) => ({ n: si + 1, t: tandas.length > 1 ? ti : null, reps, value: '', status: 'pending' })))
       };
     });
@@ -563,13 +596,18 @@
         h += `<div class="blk">`;
         const allDone = l.sets.length && l.sets.every(x => x.status !== 'pending');
         h += S.edit ? `<input class="field" style="font-weight:800;margin-bottom:6px" data-act="gname" data-i="${i}" value="${esc(l.name)}">` : `<div class="row" style="justify-content:space-between"><b style="font-size:18px;${allDone ? 'text-decoration:line-through;color:var(--ok)' : ''}">${esc(l.name)}</b><span class="row" style="gap:6px"><button class="chip ${allDone ? 'on' : ''}" style="padding:6px 10px;font-size:13px" data-act="gall" data-i="${i}">${allDone ? ic('check') + ' hecho' : ic('square') + ' todo'}</button><button class="chip ${S.gEdit === i ? 'on' : ''}" style="padding:6px 10px;font-size:13px" data-act="gedit" data-i="${i}" aria-label="Editar series" style="display:inline-flex;align-items:center;justify-content:center;width:38px;padding:6px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button></span></div>`;
-        if (e && e.rm) h += `<div class="small muted" style="margin:2px 0 4px">RM${nk(ref) !== nk(l.name) ? ' de ' + esc(e.name) : ''}: ${fmtKg(e.rm)} kg → ${pct || '?'}% = <b style="color:var(--txt)">${tg != null ? fmtKg(tg) + ' kg' : '—'}</b> <button class="addrep" style="padding:0 0 0 6px" data-act="grm" data-i="${i}">cambiar RM</button></div>`;
-        else h += `<button class="addrep" data-act="grm" data-i="${i}">+ Poner mi RM de ${esc(e ? e.name : ref)}</button>`;
+        const rg = liftRange(w, l), pr = liftPct(w, l);
+        const rgTxt = rg ? (rg[0] === rg[1] ? fmtKg(rg[0]) : fmtKg(rg[0]) + '–' + fmtKg(rg[1])) + ' kg' : '';
+        h += `<div class="row" style="flex-wrap:wrap;gap:6px;margin:4px 0">${l.fixed ? `<span class="pill acc">Barra ${esc(fmtKg(num(l.fixed)))} kg${l.tol ? ' ±' + esc(l.tol) : ''}</span>` : `<span class="pill acc">${esc(pctTxt(pr))} RM</span>`}${l.iso ? `<span class="pill">${esc(l.iso)}</span>` : ''}${rgTxt ? `<span class="pill ok">${esc(rgTxt)}</span>` : ''}</div>`;
+        if (!l.fixed) {
+          if (e && e.rm) h += `<div class="small muted" style="margin:2px 0 4px">RM${nk(ref) !== nk(l.name) ? ' de ' + esc(e.name) : ''}: ${fmtKg(e.rm)} kg · ${esc(pctTxt(pr))} = <b style="color:var(--txt)">${esc(rgTxt || '—')}</b> <button class="addrep" style="padding:0 0 0 6px" data-act="grm" data-i="${i}">cambiar RM</button></div>`;
+          else h += `<button class="addrep" data-act="grm" data-i="${i}">+ Poner mi RM de ${esc(e ? e.name : ref)}</button>`;
+        }
         if (S.edit) {
           h += `<div class="row small muted" style="margin:6px 0;flex-wrap:wrap">RM de referencia <select class="field" style="width:auto;padding:6px" data-act="gref" data-i="${i}">${rms.list.map(x => `<option ${nk(x.name) === nk(e ? e.name : ref) ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
             % propio <input class="field" style="width:64px;padding:6px" inputmode="decimal" data-act="glpct" data-i="${i}" value="${esc(l.pct == null ? '' : l.pct)}" placeholder="${esc(w.pct || '')}"></div>`;
         }
-        if (l.detail) h += `<div class="parttxt clamp" data-act="expand">${esc(l.detail)}</div>`;
+        if (l.detail) h += `<details class="desc"><summary>Ver descripción</summary><div class="parttxt">${esc(l.detail)}</div></details>`;
         if (S.gEdit === i) h += `<div class="tiny" style="color:var(--acc2);margin-top:6px">${ic('pen')} Toca una serie para cambiar el peso o las repeticiones, o marcarla como no hecha.</div>`;
         const groups = []; l.sets.forEach((x, j) => { const g = groups.find(q => q.n === x.n); if (g) g.js.push(j); else groups.push({ n: x.n, js: [j] }); });
         h += `<div class="glist">`;
@@ -586,6 +624,11 @@
             <span class="gkg">${st === 'skip' ? '' : kgs.filter(Boolean).length ? esc(kgs.filter(Boolean).join(' / ')) + ' <small>kg</small>' : ''}</span></button>`;
         });
         h += `</div>`;
+        if (l.trans) {
+          h += `<div class="trans"><div class="small"><span class="pill">T · ${esc(l.trans.reps || '')}</span> <b>${esc(l.trans.name)}</b></div>
+            <details class="desc"><summary>Transición: después de cada serie</summary><div class="parttxt">${esc(l.trans.detail)}</div></details>
+            <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${l.trans.done.map((d, k) => `<button class="chip ${d ? 'on' : ''}" data-act="gtrans" data-i="${i}" data-k="${k}">${d ? ic('check') + ' ' : ''}${k + 1}ª · ${esc(l.trans.reps || '')}</button>`).join('')}</div></div>`;
+        }
         if (S.edit) h += `<button class="addrep" data-act="gadd" data-i="${i}">+ Añadir serie</button> &nbsp; <button class="addrep" data-act="gdel" data-i="${i}">− Quitar serie</button> &nbsp; <button class="addrep" style="color:var(--bad)" data-act="gdellift" data-i="${i}">Quitar ejercicio</button>`;
         h += `</div>`;
       });
@@ -595,7 +638,7 @@
     if (w.applied.length) {
       h += `<div class="part"><h3>Ejercicios aplicados</h3>`;
       w.applied.forEach((g, gi) => {
-        h += `<div class="blk"><div style="font-weight:800;margin-bottom:6px">${esc(g.num)}. ${esc(g.name)}</div>`;
+        h += `<div class="blk"><div style="font-weight:800;margin-bottom:6px">${g.num ? esc(g.num) + '. ' : ''}${esc(g.name)}</div>`;
         g.variants.forEach((v, vi) => {
           h += `<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="small"><b style="color:var(--acc2)">${esc(v.code)}</b> ${esc(v.name)}</div>`;
           if (v.detail && v.detail.length > v.name.length + 3) h += `<div class="parttxt clamp tiny" data-act="expand" style="margin:2px 0 6px">${esc(v.detail)}</div>`;
@@ -643,6 +686,7 @@
     switch (a) {
       case 'glock': gymLock(el); return true;
       case 'gedit': S.gEdit = S.gEdit === i ? null : i; render(); return true;
+      case 'gtrans': { const t = w.lifts[i].trans; const k = +el.dataset.k; t.done[k] = !t.done[k]; persistDraft(); render(); if (t.done[k]) restAfterGym(); return true; }
       case 'gall': { const ss = w.lifts[i].sets; const all = ss.every(x => x.status !== 'pending'); ss.forEach(x => { if (all) { if (x.status === 'locked') x.status = 'pending'; } else if (x.status === 'pending') x.status = 'locked'; }); persistDraft(); render(); return true; }
       case 'gset': {
         const gpBefore = (() => { let d = 0; w.lifts.forEach(l2 => { [...new Set(l2.sets.map(x => x.n))].forEach(n2 => { if (l2.sets.filter(x => x.n === n2).every(x => x.status !== 'pending')) d++; }); }); return d; })();
@@ -1764,7 +1808,8 @@
         persistDraft(); render(); window.scrollTo(0, 0); break;
       }
       case 'back-paste': draft.stage = 'paste'; persistDraft(); render(); break;
-      case 'choose': draft.workout = buildWorkout(+el.dataset.i, el.dataset.v === '' ? null : +el.dataset.v); draft.stage = 'form'; S.edit = false; persistDraft(); render(); window.scrollTo(0, 0); break;
+      case 'choose': try { settings.lastGroup = nk(shortTitle(draft.parsed.sections[+el.dataset.i].title)); save(LS_SET, settings); } catch (e) { }
+        draft.workout = buildWorkout(+el.dataset.i, el.dataset.v === '' ? null : +el.dataset.v); draft.stage = 'form'; S.edit = false; persistDraft(); render(); window.scrollTo(0, 0); break;
       case 'expand': el.classList.toggle('clamp'); break;
       case 'toggle-edit': S.edit = !S.edit; render(); if (S.edit) toast('Modo edición activado'); break;
       case 'settings': S.view = 'settings'; render(); window.scrollTo(0, 0); break;
@@ -1869,6 +1914,7 @@
       case 'as-gym': draft.parsed = { gym: GymParser.parseGym(draft.raw) }; persistDraft(); render(); break;
       default: if (gymClick(a, el) || calcClick(a, el)) break;
       case 'lock': lockRep(el); break;
+      case 'task': { const { p, b, r: ri, rep } = getRep(el); const before = progress(W).done; rep.status = rep.status === 'locked' ? 'pending' : 'locked'; if (rep.status === 'locked') popKey(`${p}-${b}-${ri}`); persistDraft(); render(); checkComplete(before); break; }
       case 'skip': {
         const { rep } = getRep(el);
         rep.status = rep.status === 'skipped' ? 'pending' : 'skipped'; persistDraft(); render(); break;
