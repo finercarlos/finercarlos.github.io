@@ -104,10 +104,11 @@ título: Gym aplicado descarga tercera semana: Refuerzo de glúteo medio cuádri
   APLICADO  Refuerzos aductores y glúteo medio
         2x8+8 | Aductores
         2x8+8 | Glúteo medio
+  FUERA Medio fondo y fondo → 3x150
+  FUERA Velocidad larga → 3x120
+  FUERA Lanzador@s-saltador@s → 3x100
+  RM NUEVO con la serie de 4
   FINAL: Fuera tenemos progresivos, clavos y paracas:
-  FINAL: Medio fondo y fondo - 3 x 150, soltamos paracas a falta de 50 metros y hay que c
-  FINAL: Velocidad larga - 3 x 120, igual, soltamos en el 50
-  FINAL: Lanzador@s-saltador@s - 3 x 100 soltamos en el 50
   nota: Ejercicios a realizar en la sesión. 6+5+4 al 80-85% del RM . Cada serie con más 
 
 ######## gym-07-aplicado2-s2.txt (GYM)
@@ -222,24 +223,24 @@ Calenta
    nota: Series medias semana 1 carga:
 == Fondo
   -- Series
-     B1: 150 [1'] , 50«lanzado en sentido contrario» [3'] , 300 [5'] , 150 [1'] , 50«lanzado igual» [3'] , 250  ||5'
-     B2 {con clavos}: 150 [1'] , 50«lanzado en sentido contrario» [3'] , 300 [5'] , 150 [1'] , 50«lanzado igual» [3'] , 250
+     B1: 150 [1'] , 50«lanzado, al revés» [3'] , 300 [5'] , 150 [1'] , 50«lanzado igual» [3'] , 250  ||5'
+     B2 {con clavos}: 150 [1'] , 50«lanzado, al revés» [3'] , 300 [5'] , 150 [1'] , 50«lanzado igual» [3'] , 250
 == Medio fondo
   -- Series
-     B1: 150 [1'] , 50«lanzado en sentido contrario» [3'] , 250 [5'] , 150 [1'] , 50«lanzado igual» [3'] , 220  ||5'
-     B2 {con clavos}: 150 [1'] , 50«lanzado en sentido contrario» [3'] , 250 [5'] , 150 [1'] , 50«lanzado igual» [3'] , 220
+     B1: 150 [1'] , 50«lanzado, al revés» [3'] , 250 [5'] , 150 [1'] , 50«lanzado igual» [3'] , 220  ||5'
+     B2 {con clavos}: 150 [1'] , 50«lanzado, al revés» [3'] , 250 [5'] , 150 [1'] , 50«lanzado igual» [3'] , 220
 == Velocidad larga
   -- Series
-     B1: 120 [1'] , 50«lanzado en sentido contrario» [3'] , 180 [5'] , 120 [1'] , 50«lanzado igual» [3'] , 150  ||5'
-     B2 {con clavos}: 120 [1'] , 50«lanzado en sentido contrario» [3'] , 180 [5'] , 120 [1'] , 50«lanzado igual» [3'] , 150
+     B1: 120 [1'] , 50«lanzado, al revés» [3'] , 180 [5'] , 120 [1'] , 50«lanzado igual» [3'] , 150  ||5'
+     B2 {con clavos}: 120 [1'] , 50«lanzado, al revés» [3'] , 180 [5'] , 120 [1'] , 50«lanzado igual» [3'] , 150
 == Velocidad corta
   -- Series
-     B1: 100 [1'] , 50«lanzado en sentido contrario» [3'] , 150 [5'] , 100 [1'] , 50«lanzado igual» [3'] , 120  ||5'
-     B2 {con clavos}: 100 [1'] , 50«lanzado en sentido contrario» [3'] , 150 [5'] , 100 [1'] , 50«lanzado igual» [3'] , 120
+     B1: 100 [1'] , 50«lanzado, al revés» [3'] , 150 [5'] , 100 [1'] , 50«lanzado igual» [3'] , 120  ||5'
+     B2 {con clavos}: 100 [1'] , 50«lanzado, al revés» [3'] , 150 [5'] , 100 [1'] , 50«lanzado igual» [3'] , 120
 == Saltos/lanzamientos
   -- Series
-     B1: 80 [1'] , 50«lanzado en sentido contrario» [3'] , 120 [5'] , 80 [1'] , 50«lanzado igual» [3'] , 100  ||5'
-     B2 {con clavos}: 80 [1'] , 50«lanzado en sentido contrario» [3'] , 120 [5'] , 80 [1'] , 50«lanzado igual» [3'] , 100
+     B1: 80 [1'] , 50«lanzado, al revés» [3'] , 120 [5'] , 80 [1'] , 50«lanzado igual» [3'] , 100  ||5'
+     B2 {con clavos}: 80 [1'] , 50«lanzado, al revés» [3'] , 120 [5'] , 80 [1'] , 50«lanzado igual» [3'] , 100
 
 ######## run-06-series2-descarga.txt (CARRERA)
 == Parte común
@@ -248,7 +249,7 @@ Calenta
 Movilidad y técnica. Luego
    nota: Multisaltos a foso (medir si se puede para tener referencias y con cla
    nota: Multilanzamientos. 3 adelante 3 atrás, 3 oblicuo derecho y 3 oblicuo i
-== VELOCIDAD-VALLAS-CONCURSOS
+== VELOCIDAD-VALLAS-CONCURSOS  [variantes: Velocidad larga (200-400) {"80":"en curva, con tacos"}]
    nota: Una sola dinámica: tacos y clavos si posible. A tope, recus 3' mínimo.
    nota: Gente de 200 y 400 que trabajen por abajo hacen los 80 de curva con ta
   -- Series
@@ -303,13 +304,13 @@ Movilidad y técnica. Luego
 ######## run-08-fondo-vl-vc.txt (CARRERA)
 == Fondo
   -- Series
-     B1: 350 [8'] , 180«de parado» [12'-15'] , 350«intentad misma marca que la primera» [10'] , 120«caña parado» [8'] , 120«si todo bien lanzado»?
+     B1: 350 [8'] , 180«de parado» [12'-15'] , 350«intentad misma marca que la primera» [10'] , 120«a tope, de parado» [8'] , 120«si todo bien lanzado»?
 == Velocidad larga - medio fondo
   -- Series
-     B1: 280 [8'] , 180«de parado» [12'-15'] , 280«intentad misma marca que la primera» [10'] , 120«caña parado» [8'] , 120«si todo bien lanzado»?
+     B1: 280 [8'] , 180«de parado» [12'-15'] , 280«intentad misma marca que la primera» [10'] , 120«a tope, de parado» [8'] , 120«si todo bien lanzado»?
 == Velocidad corta - saltos - lanzamientos
   -- Series
-     B1: 220 [8'] , 150«de parado» [12'-15'] , 220«intentad misma marca que la primera» [10'] , 120«caña parado» [8'] , 120«si todo bien lanzado»?
+     B1: 220 [8'] , 150«de parado» [12'-15'] , 220«intentad misma marca que la primera» [10'] , 120«a tope, de parado» [8'] , 120«si todo bien lanzado»?
 
 ######## run-09-series2-s2-carga.txt (CARRERA)
 == Parte común
