@@ -1,7 +1,7 @@
 /* Entrenos — app de registro de entrenamientos (PWA, datos en el propio móvil) */
 (function () {
   'use strict';
-  const VERSION = '21';
+  const VERSION = '22';
   const LS_W = 'entrenos.workouts.v1', LS_D = 'entrenos.draft.v1', LS_RM = 'entrenos.rms.v1', LS_SET = 'entrenos.settings.v1', LS_CALC = 'entrenos.calc.v1';
   const SEED_EX = ['Clean and jerk', 'Arrancada', 'Cargada', 'Coso', 'Peso muerto', 'Sentadilla 90', 'Hip thrust', 'Press banca', 'Gemelos barra', 'Jalón', 'Remo sentado'];
   const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -481,6 +481,7 @@
     });
     if (w.raw) h += `<details class="card"><summary>Mensaje original del entrenador</summary><div class="parttxt">${esc(w.raw)}</div></details>`;
     h += `<div class="row"><button class="btn grow" data-act="share">Enviar al entrenador</button><button class="btn grow" data-act="editw">Editar</button></div>
+      <button class="btn block" data-act="shareimg" style="margin-top:8px">${ic('camera')} Compartir como imagen</button>
       <button class="btn block" data-act="repeatw" style="margin-top:8px">${ic('repeat')} Repetir este entreno hoy</button>
       <button class="btn ghost block" data-act="delw" style="margin-top:8px;color:var(--bad)">Borrar entreno</button>`;
     $app.innerHTML = h;
@@ -500,6 +501,78 @@
     if (w.rpe) t += '\nRPE ' + w.rpe;
     if (w.comment) t += '\n' + w.comment;
     return t;
+  }
+
+  // ---------- imagen para compartir ----------
+  // Solo lleva título, fecha, cifras y marcas: ni comentarios, ni molestias, ni el mensaje del entrenador.
+  function imageData(w) {
+    const rows = [], dec = x => String(x).replace('.', ',');
+    if (w.type === 'gym') {
+      (w.lifts || []).forEach(l => {
+        const xs = l.sets.filter(x => x.status === 'locked' && num(x.value) != null); if (!xs.length) return;
+        const top = xs.reduce((a, x) => num(x.value) > num(a.value) ? x : a);
+        rows.push([l.name, fmtKg(num(top.value)) + ' kg', xs.length + (xs.length === 1 ? ' serie' : ' series') + ' · máx. × ' + (top.repsDone != null ? top.repsDone : top.reps)]);
+      });
+      (w.applied || []).forEach(g => g.variants.forEach(v => { const d = v.done.filter(Boolean).length; if (d) rows.push([v.name || v.code, d + ' × ' + v.reps, v.load ? v.load + ' kg' : '']); }));
+    } else {
+      const by = new Map();
+      doneReps(w).forEach(r => {
+        const v = r.unit === 'm' ? repNum(r) : repSec(r); if (v == null) return;
+        const k = r.unit === 'm' ? r.label : /^\d+$/.test(String(r.label).trim()) ? r.label + ' m' : r.label;
+        if (!by.has(k)) by.set(k, { m: r.unit === 'm', xs: [] }); by.get(k).xs.push(v);
+      });
+      by.forEach((o, k) => {
+        const f = v => o.m ? dec(v.toFixed(2)) + ' m' : dec(fmtT(v)) + (v < 60 ? ' s' : '');
+        const best = o.m ? Math.max(...o.xs) : Math.min(...o.xs);
+        rows.push([k, f(best), o.xs.length > 1 ? o.xs.length + ' reps · media ' + f(o.xs.reduce((a, b) => a + b, 0) / o.xs.length) : '']);
+      });
+    }
+    const sets = (w.lifts || []).reduce((a, l) => a + l.sets.filter(x => x.status === 'locked').length, 0);
+    const stats = w.type === 'gym'
+      ? [[String(sets), sets === 1 ? 'serie de fuerza' : 'series de fuerza'], w.pct ? [w.pct + '%', 'del RM'] : null]
+      : [[String(doneReps(w).length), 'series'], meters(w) ? [dec((meters(w) / 1000).toFixed(2)), 'km'] : null];
+    if (w.rpe) stats.push([String(w.rpe), 'esfuerzo (RPE)']);
+    return { title: shortTitle(w.group), date: fmtDate(w.date, true), stats: stats.filter(Boolean), rows };
+  }
+  async function drawImage(w) {
+    const W = 1080, H = 1350, P = 84, d = imageData(w);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+    const F = (wt, px) => wt + ' ' + px + 'px InterV, -apple-system, sans-serif';
+    try { await Promise.all([400, 600, 800].map(x => document.fonts.load(F(x, 40)))); } catch (e) {}
+    const fit = (t, max) => { t = String(t); if (c.measureText(t).width <= max) return t; while (t.length > 1 && c.measureText(t + '…').width > max) t = t.slice(0, -1); return t.trim() + '…'; };
+    // Fondo: noche azul con las calles de una curva de la pista.
+    let g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#04122e'); g.addColorStop(1, '#000308'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    g = c.createRadialGradient(W, 0, 0, W, 0, 1000); g.addColorStop(0, 'rgba(10,132,255,.6)'); g.addColorStop(1, 'rgba(10,132,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.lineWidth = 3; for (let i = 0; i < 8; i++) { c.strokeStyle = 'rgba(127,220,255,' + (.34 - i * .035) + ')'; c.beginPath(); c.arc(W + 70, -70, 250 + i * 62, 0, Math.PI * 2); c.stroke(); }
+    c.textBaseline = 'alphabetic';
+    c.fillStyle = '#9ecbff'; c.font = F(600, 34); c.fillText(cap(d.date), P, 150);
+    let px = 96; do { c.font = F(800, px); px -= 4; } while (px > 56 && c.measureText(d.title).width > W - 2 * P);
+    c.fillStyle = '#fff'; c.fillText(fit(d.title, W - 2 * P), P, 262);
+    const cw = (W - 2 * P) / Math.max(2, d.stats.length);
+    d.stats.forEach((s, i) => { c.fillStyle = '#5cc4ff'; c.font = F(800, 104); c.fillText(s[0], P + i * cw, 446); c.fillStyle = '#a9bfde'; c.font = F(400, 30); c.fillText(s[1], P + i * cw, 494); });
+    const MAX = 6, over = d.rows.length > MAX, rows = over ? d.rows.slice(0, MAX - 1) : d.rows;
+    // Con pocas filas, crecen para llenar la imagen.
+    const step = Math.min(176, Math.max(108, 640 / Math.max(1, rows.length))), k = step / 108; let y = 554 + 56 * k;
+    rows.forEach(r => {
+      c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(P, y - 56 * k, W - 2 * P, 2);
+      c.textAlign = 'right'; c.fillStyle = '#fff'; c.font = F(800, 46 * k); c.fillText(r[1], W - P, y + 14 * k); const vw = c.measureText(r[1]).width;
+      c.textAlign = 'left'; c.font = F(600, 38 * Math.min(k, 1.35)); c.fillText(fit(r[0], W - 2 * P - vw - 40), P, y + (r[2] ? 0 : 14 * k));
+      if (r[2]) { c.fillStyle = '#a9bfde'; c.font = F(400, 28 * Math.min(k, 1.25)); c.fillText(fit(r[2], W - 2 * P - vw - 40), P, y + 40 * k); }
+      y += step;
+    });
+    if (over) { c.fillStyle = '#a9bfde'; c.font = F(600, 32); c.fillText('y ' + (d.rows.length - rows.length) + ' más', P, y); }
+    c.fillStyle = '#a9bfde'; c.font = F(600, 28); c.fillText('Entrenos', P, H - 70);
+    return cv;
+  }
+  async function shareImage(w) {
+    if (!w) return;
+    try {
+      const cv = await drawImage(w), blob = await new Promise(ok => cv.toBlob(ok, 'image/png')); if (!blob) throw new Error('sin imagen');
+      const name = 'entreno-' + w.date + '.png', file = new File([blob], name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+      const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+      toast('Imagen guardada');
+    } catch (e) { if (e.name !== 'AbortError') toast('No se ha podido crear la imagen'); }
   }
 
   // ---------- progresión ----------
@@ -1761,6 +1834,19 @@
     return null;
   }
   const R = { el: null, end: 0, total: 0, tick: null, ac: null };
+  // Mientras corre el descanso la pantalla no se apaga. El sistema suelta el bloqueo al cambiar de app: se pide otra vez al volver.
+  let wake = null, wakeAsk = false;
+  async function keepAwake() {
+    if (!R.tick || wake || wakeAsk || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+    wakeAsk = true;
+    try {
+      const l = await navigator.wakeLock.request('screen');
+      if (!R.tick) l.release(); // el descanso acabó mientras se pedía
+      else { wake = l; l.addEventListener('release', () => { if (wake === l) wake = null; }); }
+    } catch (e) {} finally { wakeAsk = false; }
+  }
+  function letSleep() { const l = wake; wake = null; if (l) l.release().catch(() => {}); }
+  document.addEventListener('visibilitychange', keepAwake);
   function restUI() {
     if (R.el) return R.el;
     const el = document.createElement('div'); el.className = 'restpill'; el.setAttribute('role', 'timer'); el.setAttribute('aria-live', 'off');
@@ -1781,10 +1867,10 @@
     if (!sec || sec < 5 || sec > 1800) return;
     restUI(); R.total = sec; R.end = Date.now() + sec * 1000;
     try { R.ac = R.ac || new (window.AudioContext || window.webkitAudioContext)(); R.ac.resume && R.ac.resume(); } catch (e) {}
-    clearInterval(R.tick); R.tick = setInterval(drawRest, 250); drawRest();
+    clearInterval(R.tick); R.tick = setInterval(drawRest, 250); drawRest(); keepAwake();
     void R.el.offsetWidth; R.el.classList.add('on'); // fuerza el estilo inicial para que la entrada se anime
   }
-  function stopRest() { clearInterval(R.tick); R.tick = null; if (R.el) R.el.classList.remove('on'); }
+  function stopRest() { clearInterval(R.tick); R.tick = null; letSleep(); if (R.el) R.el.classList.remove('on'); }
   function beep() {
     const ac = R.ac; if (!ac) return;
     try { [0, .18].forEach(d => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ac.destination); const t = ac.currentTime + d; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .14); o.start(t); o.stop(t + .16); }); } catch (e) {}
@@ -2000,6 +2086,7 @@
         else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Copiado: pégalo en WhatsApp'));
         break;
       }
+      case 'shareimg': shareImage(workouts.find(x => x.id === S.detailId)); break;
       case 'prog': S.prog = el.dataset.k; render(); break;
       case 'export': exportData(); break;
       case 'import': document.getElementById('importfile').click(); break;

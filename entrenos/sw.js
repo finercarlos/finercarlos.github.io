@@ -1,5 +1,5 @@
-const CACHE = 'entrenos-v21';
-const ASSETS = ['./', 'index.html', 'app.js?v=21', 'parser.js?v=21', 'gym-parser.js?v=21', 'manifest.json', 'fonts/inter-var.woff2', 'vendor/anthropic-sdk-1.7.0.mjs', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'entrenos-v22';
+const ASSETS = ['./', 'index.html', 'app.js?v=22', 'parser.js?v=22', 'gym-parser.js?v=22', 'manifest.json', 'fonts/inter-var.woff2', 'vendor/anthropic-sdk-1.7.0.mjs', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
 // Las otras apps de finercarlos.github.io comparten caché: solo se borran las versiones viejas de esta
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('entrenos-') && k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
