@@ -246,7 +246,7 @@
   function renderQR() {
     const el = $("#qr");
     if (typeof window.qrcode !== "function") {
-      el.innerHTML = '<p class="qr-error">The QR code could not load.<br>Check your connection.</p>';
+      el.innerHTML = '<p class="qr-error" data-i18n="qrError">' + t("qrError") + "</p>";
       $(".qr-logo").classList.add("hidden");
       return;
     }
@@ -278,7 +278,7 @@
     ).join("");
 
     el.innerHTML =
-      `<svg viewBox="0 0 ${n} ${n}" shape-rendering="geometricPrecision" role="img" aria-label="QR code to ${pageUrl}">
+      `<svg viewBox="0 0 ${n} ${n}" shape-rendering="geometricPrecision" role="img" data-i18n-aria="qrLabel" aria-label="${t("qrLabel")}">
         <defs>
           <linearGradient id="qrInk" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="#2a2a33"/><stop offset=".5" stop-color="#0d0d12"/><stop offset="1" stop-color="#34343f"/>
@@ -366,7 +366,9 @@
       const file = new File([blob], fileName, { type: "text/vcard" });
       if (navigator.canShare({ files: [file] })) {
         try { await navigator.share({ files: [file] }); shared = true; }
-        catch (err) { if (err && err.name === "AbortError") return; }
+        catch (err) {
+          if (err && err.name === "AbortError") { saveBtn.classList.remove("busy"); return; }
+        }
       }
     }
     if (!shared) {

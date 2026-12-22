@@ -1,7 +1,7 @@
 /* Entrenos — app de registro de entrenamientos (PWA, datos en el propio móvil) */
 (function () {
   'use strict';
-  const VERSION = '20';
+  const VERSION = '21';
   const LS_W = 'entrenos.workouts.v1', LS_D = 'entrenos.draft.v1', LS_RM = 'entrenos.rms.v1', LS_SET = 'entrenos.settings.v1', LS_CALC = 'entrenos.calc.v1';
   const SEED_EX = ['Clean and jerk', 'Arrancada', 'Cargada', 'Coso', 'Peso muerto', 'Sentadilla 90', 'Hip thrust', 'Press banca', 'Gemelos barra', 'Jalón', 'Remo sentado'];
   const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -438,7 +438,7 @@
     return h;
   }
   function backupHtml() {
-    return `<div class="card" style="margin-top:24px"><b>Copia de seguridad</b><p class="small muted" style="margin:4px 0 10px">Los datos viven solo en este móvil. Exporta de vez en cuando.</p>
+    return `<div class="card" style="margin-top:24px"><b>Copia de seguridad</b><p class="small muted" style="margin:4px 0 10px">Los datos viven solo en este móvil. Exporta de vez en cuando: la copia lleva entrenos, RM, marcas, competiciones y ajustes (la clave de la API, no).</p>
       <div class="row"><button class="btn grow" data-act="export">Exportar</button><button class="btn grow" data-act="import">Importar</button></div>
       <p class="tiny muted" style="margin:10px 0 0">Versión de la app: ${VERSION}</p></div>`;
   }
@@ -592,15 +592,6 @@
       };
     });
     const parts = [];
-    if (false && g.drags) {
-      const d = g.drags;
-      parts.push({
-        title: 'Arrastres', optional: d.optional, text: '', blocks: Array.from({ length: d.blocks }, (_, bi) => ({
-          optional: false, restAfter: '', note: d.blockNotes[bi] || '',
-          reps: Array.from({ length: d.reps }, (_, ri) => ({ dist: d.dist, label: String(d.dist), unit: 'time', rest: '', value: '', status: 'pending', optional: !!d.optional, load: '', loadHint: d.loads ? d.loads[ri % d.loads.length] : '' }))
-        }))
-      });
-    }
     let outside = null;
     if (g.outside && g.outside.length) {
       const mine = settings.lastGroup || 'medio fondo';
@@ -624,7 +615,7 @@
         const pct = l.pct != null && l.pct !== '' ? l.pct : w.pct;
         h += `<div class="blk">`;
         const allDone = l.sets.length && l.sets.every(x => x.status !== 'pending');
-        h += S.edit ? `<input class="field" style="font-weight:800;margin-bottom:6px" data-act="gname" data-i="${i}" value="${esc(l.name)}">` : `<div class="row" style="justify-content:space-between"><b style="font-size:18px;${allDone ? 'text-decoration:line-through;color:var(--ok)' : ''}">${esc(l.name)}</b><span class="row" style="gap:6px"><button class="chip ${allDone ? 'on' : ''}" style="padding:6px 10px;font-size:13px" data-act="gall" data-i="${i}">${allDone ? ic('check') + ' hecho' : ic('square') + ' todo'}</button><button class="chip ${S.gEdit === i ? 'on' : ''}" style="padding:6px 10px;font-size:13px" data-act="gedit" data-i="${i}" aria-label="Editar series" style="display:inline-flex;align-items:center;justify-content:center;width:38px;padding:6px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button></span></div>`;
+        h += S.edit ? `<input class="field" style="font-weight:800;margin-bottom:6px" data-act="gname" data-i="${i}" value="${esc(l.name)}">` : `<div class="row" style="justify-content:space-between"><b style="font-size:18px;${allDone ? 'text-decoration:line-through;color:var(--ok)' : ''}">${esc(l.name)}</b><span class="row" style="gap:6px"><button class="chip ${allDone ? 'on' : ''}" style="padding:6px 10px;font-size:13px" data-act="gall" data-i="${i}">${allDone ? ic('check') + ' hecho' : ic('square') + ' todo'}</button><button class="chip ${S.gEdit === i ? 'on' : ''}" data-act="gedit" data-i="${i}" aria-label="Editar series" style="display:inline-flex;align-items:center;justify-content:center;width:38px;padding:6px 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></button></span></div>`;
         const rg = liftRange(w, l), pr = liftPct(w, l);
         const rgTxt = rg ? (rg[0] === rg[1] ? fmtKg(rg[0]) : fmtKg(rg[0]) + '–' + fmtKg(rg[1])) + ' kg' : '';
         h += `<div class="row" style="flex-wrap:wrap;gap:6px;margin:4px 0">${l.fixed ? `<span class="pill acc">Barra ${esc(fmtKg(num(l.fixed)))} kg${l.tol ? ' ±' + esc(l.tol) : ''}</span>` : `<span class="pill acc">${esc(pctTxt(pr))} RM</span>`}${l.iso ? `<span class="pill">${esc(l.iso)}</span>` : ''}${rgTxt ? `<span class="pill ok">${esc(rgTxt)}</span>` : ''}</div>`;
@@ -704,20 +695,6 @@
     return h;
   }
 
-  function gymLock(el) {
-    const w = draft.workout; const i = +el.dataset.i, j = +el.dataset.j; const l = w.lifts[i]; const x = l.sets[j];
-    if (x.status === 'locked') { x.status = 'pending'; persistDraft(); render(); setTimeout(() => { const n = document.getElementById(`gv-${i}-${j}`); n && n.focus(); }, 30); return; }
-    if (!String(x.value).trim()) {
-      const tg = liftTarget(w, l);
-      if (tg == null) { toast('Escribe el peso (o pon tu RM para calcularlo)'); const n = document.getElementById(`gv-${i}-${j}`); n && n.focus(); return; }
-      x.value = fmtKg(tg);
-    }
-    if (num(x.value) == null) { toast('Escribe el peso en kg, ej. 52,5'); return; }
-    x.status = 'locked'; persistDraft(); render(); restAfterGym();
-    const next = [...document.querySelectorAll('input[data-act="gval"]:not([disabled])')].find(n => (+n.dataset.i > i || (+n.dataset.i === i && +n.dataset.j > j)) && !n.value);
-    if (next) next.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }
-
   function askRM(name, cur) {
     const v = prompt('RM de ' + name + ' (kg):', cur ? fmtKg(cur) : '');
     if (v == null) return false;
@@ -730,7 +707,6 @@
   function gymClick(a, el) {
     const w = draft.workout; const i = +el.dataset.i, j = +el.dataset.j;
     switch (a) {
-      case 'glock': gymLock(el); return true;
       case 'gedit': S.gEdit = S.gEdit === i ? null : i; render(); return true;
       case 'gout': { const o = w.outside; const k = +el.dataset.k; if (o.chosen !== k) { o.chosen = k; o.done = []; } persistDraft(); render(); return true; }
       case 'goutrep': { const o = w.outside; const k = +el.dataset.k; o.done[k] = !o.done[k]; persistDraft(); render(); return true; }
@@ -785,7 +761,6 @@
   function gymInput(a, el) {
     const w = draft.workout; if (!w) return false; const i = +el.dataset.i;
     switch (a) {
-      case 'gval': w.lifts[i].sets[+el.dataset.j].value = el.value; persistDraft(); return true;
       case 'gname': w.lifts[i].name = el.value; persistDraft(); return true;
       case 'aload': w.applied[+el.dataset.g].variants[+el.dataset.v].load = el.value; persistDraft(); return true;
       case 'gpct': case 'glpct': return true; // se aplican al salir del campo (change)
@@ -999,6 +974,7 @@
     if (st === 400 && /credit|billing/i.test(err.message || '')) return 'Tu cuenta de Anthropic no tiene saldo. Añade crédito en console.anthropic.com.';
     if (st >= 500) return 'El servicio de Claude no responde ahora mismo. Inténtalo en un rato.';
     if (err && err.message === 'refusal') return 'Claude no ha podido leer esta foto. Prueba con otra o pega el texto a mano.';
+    if (err && err.message === 'cortado') return 'La respuesta de Claude ha llegado a medias. Vuelve a intentarlo.';
     if (err && err.message === 'img') return 'No se pudo abrir la imagen.';
     if (!navigator.onLine) return 'Sin conexión a internet.';
     return 'No se pudo leer la foto (' + ((err && err.message) || 'error') + ').';
@@ -1016,6 +992,7 @@
       img.src = url;
     });
   }
+  const AI_MODEL = 'claude-opus-5-6';
   const OCR_PROMPT = 'Eres un transcriptor. Recibes la foto de un entrenamiento de atletismo o de gimnasio escrito por un entrenador en una pizarra, libreta, papel o captura de pantalla. Transcribe el texto exactamente como aparece, en español, conservando los saltos de línea, la numeración, los números, las series (por ejemplo 3 x 300, 12+10+8, (8+6)), los porcentajes, los símbolos (x, +, -, \', ", %, flechas) y el orden. No añadas explicaciones, títulos ni comentarios, no corrijas ni interpretes el contenido. Si una palabra o número es ilegible escribe [?]. Si hay tachones, ignóralos. Devuelve solo el texto transcrito.';
   async function readPhoto(file) {
     const b64 = await toJpegB64(file, 1600);
@@ -1023,7 +1000,7 @@
     const Anthropic = mod.default;
     const client = new Anthropic({ apiKey: settings.apiKey, dangerouslyAllowBrowser: true });
     const resp = await client.beta.messages.create({
-      model: 'claude-opus-5-5',
+      model: AI_MODEL,
       max_tokens: 8000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
@@ -1035,6 +1012,7 @@
       ] }]
     });
     if (resp.stop_reason === 'refusal') throw new Error('refusal');
+    if (resp.stop_reason === 'max_tokens') throw new Error('cortado');
     const text = resp.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
     if (!text) throw new Error('sin texto');
     return text;
@@ -1044,11 +1022,14 @@
   const TAGS = { C1: 'Carga 1', C2: 'Carga 2', C3: 'Carga 3', C4: 'Carga 4', D: 'Descarga' };
   const NEXT_TAG = { C1: 'C2', C2: 'C3', C3: 'D', C4: 'D', D: 'C1' };
   function addDays(s, n) { const d = parseISO(s); d.setDate(d.getDate() + n); return iso(d); }
-  function weekTagInfo(k, depth) {
+  // sigue el ciclo desde la última semana marcada (como mucho, dos años atrás)
+  function weekTagInfo(k) {
     if (weekTags[k]) return { tag: weekTags[k], auto: false };
-    if ((depth || 0) > 8) return null;
-    const prev = weekTagInfo(addDays(k, -7), (depth || 0) + 1);
-    return prev ? { tag: NEXT_TAG[prev.tag], auto: true } : null;
+    let n = 1, p = addDays(k, -7);
+    while (!weekTags[p] && n < 104) { p = addDays(p, -7); n++; }
+    let tag = weekTags[p]; if (!tag) return null;
+    while (n--) tag = NEXT_TAG[tag];
+    return { tag, auto: true };
   }
   function weekLabel(k) { const s = parseISO(k), e = parseISO(addDays(k, 6)); return s.getDate() + ' ' + MONTHS[s.getMonth()] + ' – ' + e.getDate() + ' ' + MONTHS[e.getMonth()]; }
   function isGymW(w) { return w.type === 'gym' || w.kind === 'gym'; }
@@ -1396,8 +1377,9 @@
     const w = JSON.parse(JSON.stringify(src));
     w.id = null; w.date = todayISO(); w.rpe = null; w.comment = ''; w.dur = null; w.pains = []; w.weather = null; w.windFeel = ''; delete w.savedAt;
     (w.parts || []).forEach(p => p.blocks.forEach(b => b.reps.forEach(r => { r.value = ''; r.status = 'pending'; if (r.load !== undefined) r.load = ''; })));
-    (w.lifts || []).forEach(l => l.sets.forEach(x => { x.value = ''; x.status = 'pending'; x.repsDone = null; delete x.target; }));
+    (w.lifts || []).forEach(l => { l.sets.forEach(x => { x.value = ''; x.status = 'pending'; x.repsDone = null; delete x.target; }); if (l.trans) l.trans.done = l.trans.done.map(() => false); delete l.rmSaved; });
     (w.applied || []).forEach(g => g.variants.forEach(v => { v.done = v.done.map(() => false); v.load = ''; }));
+    if (w.outside) w.outside.done = [];
     return w;
   }
 
@@ -1735,13 +1717,14 @@
       let resp;
       for (let i = 0; i < 4; i++) {
         resp = await client.beta.messages.create({
-          model: 'claude-opus-5-5', max_tokens: 4000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+          model: AI_MODEL, max_tokens: 4000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
           output_config: { effort: 'low' }, tools: [{ type: 'web_fetch_20260209', name: 'web_fetch', max_uses: 4 }], messages
         });
         if (resp.stop_reason !== 'pause_turn') break;
         messages.push({ role: 'assistant', content: resp.content });
       }
       if (resp.stop_reason === 'refusal') throw new Error('refusal');
+      if (resp.stop_reason === 'max_tokens') throw new Error('cortado');
       const text = resp.content.filter(b => b.type === 'text').map(b => b.text).join('\n');
       const n = applyCompData(parseCompText(text));
       toast(n ? 'Datos rellenados: revísalos' : 'No encontré datos en esa página');
@@ -1970,7 +1953,7 @@
       case 'choose-gym': draft.workout = buildGymWorkout(draft.parsed.gym); draft.stage = 'form'; S.edit = false; persistDraft(); render(); window.scrollTo(0, 0); break;
       case 'as-run': draft.parsed = TrainParser.parseWorkout(draft.raw); draft.stage = 'choose'; persistDraft(); render(); break;
       case 'as-gym': draft.parsed = { gym: GymParser.parseGym(draft.raw) }; persistDraft(); render(); break;
-      default: if (gymClick(a, el) || calcClick(a, el)) break;
+      default: gymClick(a, el) || calcClick(a, el); break;
       case 'lock': lockRep(el); break;
       case 'task': { const { p, b, r: ri, rep } = getRep(el); const before = progress(W).done; rep.status = rep.status === 'locked' ? 'pending' : 'locked'; if (rep.status === 'locked') popKey(`${p}-${b}-${ri}`); persistDraft(); render(); checkComplete(before); break; }
       case 'skip': {
@@ -2064,7 +2047,6 @@
   window.addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { document.body.classList.toggle('scrolled', window.scrollY > 24); ticking = false; }); }, { passive: true });
   $app.addEventListener('keydown', e => {
     const el = e.target;
-    if (el.dataset && el.dataset.act === 'gval' && e.key === 'Enter') { e.preventDefault(); gymLock(el); return; }
     if (el.dataset && el.dataset.act === 'val' && e.key === 'Enter') { e.preventDefault(); if (el.value.trim()) lockRep(el); else { const { p, b, r } = getRep(el); focusNext(p, b, r); } }
   });
 
@@ -2102,21 +2084,54 @@
   }
 
   function exportData() {
-    const data = JSON.stringify({ app: 'entrenos', version: 2, exportedAt: new Date().toISOString(), workouts, rms }, null, 1);
+    const { apiKey, ...ajustes } = settings; // la clave de la API nunca sale en la copia
+    const data = JSON.stringify({ app: 'entrenos', version: 3, exportedAt: new Date().toISOString(), workouts, rms, comps, pbs, weekTags, weeksAuto, settings: ajustes }, null, 1);
     const name = 'entrenos-' + todayISO() + '.json';
     const file = typeof File !== 'undefined' ? new File([data], name, { type: 'application/json' }) : null;
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: name }).catch(() => {}); return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = name; a.click();
+  }
+  // Añade lo que falte y no pisa lo que ya hay. Vale para copias antiguas (solo entrenos y RM).
+  function mergeBackup(d, list) {
+    const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+    const misSemanas = new Set(workouts.map(w => weekStart(w.date))); // semanas con entrenos antes de importar
+    const ids = new Set(workouts.map(w => w.id)); let n = 0, c = 0, p = 0;
+    list.forEach(w => { if (w && w.id && w.parts && !ids.has(w.id)) { ids.add(w.id); workouts.push(w); n++; } });
+    persistW();
+    if (d.rms && Array.isArray(d.rms.list)) {
+      d.rms.list.forEach(e => { const cur = rmFor(e.name); if (!cur) rms.list.push(e); else if (e.rm && (!cur.rm || (e.date || '') > (cur.date || ''))) Object.assign(cur, e); });
+      persistRM();
+    }
+    if (Array.isArray(d.comps)) {
+      d.comps.forEach(x => { if (x && x.id && !comps.some(y => y.id === x.id)) { comps.push(x); c++; } });
+      save(LS_COMP, comps);
+    }
+    if (Array.isArray(d.pbs)) {
+      d.pbs.forEach(x => { if (x && x.id && x.dist && x.time && !pbs.some(y => y.id === x.id || (y.dist === x.dist && y.time === x.time && y.date === x.date))) { pbs.push(x); p++; } });
+      save(LS_PB, pbs);
+    }
+    const autos = obj(d.weeksAuto);
+    Object.entries(obj(d.weekTags)).forEach(([k, tag]) => {
+      if (!TAGS[tag] || !/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      // la marca automática de una semana sin entrenos (la que pone la app al estrenarse) cede ante la de la copia
+      if (weekTags[k] && !(weeksAuto[k] && (!autos[k] || !misSemanas.has(k)))) return;
+      weekTags[k] = tag; if (autos[k]) weeksAuto[k] = true; else delete weeksAuto[k];
+    });
+    save(LS_WK, weekTags); save(LS_WKA, weeksAuto);
+    const st = obj(d.settings);
+    ['gymRest', 'noRest', 'loc', 'warmup', 'lastGroup'].forEach(k => { if (st[k] !== undefined && settings[k] === undefined) settings[k] = st[k]; });
+    if (['light', 'dark'].includes(st.theme) && (settings.theme || 'auto') === 'auto') settings.theme = st.theme;
+    save(LS_SET, settings);
+    return { w: n, c, p };
   }
   document.getElementById('importfile').addEventListener('change', e => {
     const f = e.target.files[0]; if (!f) return;
     f.text().then(t => {
       const d = JSON.parse(t); const list = Array.isArray(d) ? d : d.workouts;
       if (!Array.isArray(list)) throw new Error();
-      const ids = new Set(workouts.map(w => w.id)); let n = 0;
-      list.forEach(w => { if (w && w.id && w.parts && !ids.has(w.id)) { workouts.push(w); n++; } });
-      if (d.rms && d.rms.list) { d.rms.list.forEach(e => { const cur = rmFor(e.name); if (!cur) rms.list.push(e); else if (e.rm && (!cur.rm || (e.date || '') > (cur.date || ''))) Object.assign(cur, e); }); persistRM(); }
-      persistW(); toast(n + ' entrenos importados'); render();
+      const added = mergeBackup(d, list);
+      const bits = [[added.w, 'entreno', 'entrenos'], [added.c, 'competición', 'competiciones'], [added.p, 'marca', 'marcas']].filter(x => x[0]).map(x => x[0] + ' ' + (x[0] === 1 ? x[1] : x[2]));
+      toast(bits.length ? 'Importado: ' + bits.join(', ') : 'Copia leída: no había nada nuevo'); applyTheme(); render();
     }).catch(() => toast('Archivo no válido'));
     e.target.value = '';
   });

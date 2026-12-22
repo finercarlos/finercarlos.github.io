@@ -1136,3 +1136,10 @@ a { -webkit-tap-highlight-color: transparent; }
 .save-btn.done { animation: save-pop .6s linear(0, .33 9%, .82 20%, 1.06 30%, 1.09 37%, 1.03 50%, .99 65%, 1); }
 @keyframes save-pop { from { transform: scale(.86); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .save-btn.busy .spin, .save-btn.done { animation: none; } }
+
+/* Zona de toque más grande que el dibujo: idiomas, enlaces de cada puesto y compartir */
+@media (pointer: coarse) {
+  .lang-switch button, .role-org a, .share-btn { position: relative; }
+  .lang-switch button::after, .share-btn::after { content: ""; position: absolute; inset: -8px 0; }
+  .role-org a::after { content: ""; position: absolute; inset: -7px -3px; }
+}
